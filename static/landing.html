@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuditForge — Turn Broken Local Websites Into $1,500 Clients &amp; $99/mo Retainers</title>
+  <meta name="description" content="Discover foreign local business leads, run 4-pillar technical SEO/Speed/Security/UX audits in seconds, export white-label PDF reports, and send personalized cold pitches automatically.">
+  <meta property="og:title" content="AuditForge — Website Audit Micro-SaaS &amp; B2B Lead Engine">
+  <meta property="og:description" content="Find weak local business websites, generate branded white-label PDF audits, write tailored cold emails, and monitor monthly client retainers in one workspace.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/static/img/og-preview.png?v=1.3.0">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="/static/img/og-preview.png?v=1.3.0">
+  <meta name="theme-color" content="#0F766E">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg?v=1.3.0">
+  <link rel="icon" href="/favicon.ico?v=1.3.0" sizes="any">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=1.3.0">
+  <link rel="canonical" href="/launch">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AuditForge",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "Website audit micro-SaaS and B2B lead generation engine with white-label PDFs, auto-generated Fix Pack code, CRM, and client retainer watchlists.",
+    "offers": {
+      "@type": "AggregateOffer",
+      "lowPrice": "0",
+      "highPrice": "79",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/landing.css?v=1.3.2">
+</head>
+<body>
+  <!-- Product Hunt Launch Ribbon -->
+  <div class="ph-ribbon">
+    <div class="wrap ph-ribbon-inner">
+      <span class="ph-badge">LIVE ON PRODUCT HUNT</span>
+      <span>Test the real website audit engine below with zero signup — or launch the full agency workspace.</span>
+      <a href="#pricing" class="ph-link">See Launch Pricing &rarr;</a>
+    </div>
+  </div>
+
+  <!-- Sticky Marketing Navbar -->
+  <header class="lp-header">
+    <div class="wrap lp-header-inner">
+      <a href="/launch" class="brand">
+        <img src="/static/img/logo-mark.svg?v=1.3.0" alt="AuditForge" class="brand-logo" width="34" height="34">
+        <span class="brand-name">Audit<span class="brand-accent">Forge</span></span>
+      </a>
+      <nav class="lp-nav" aria-label="Landing Navigation">
+        <a href="#video-tour">Video Tour</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="#roi">ROI Calculator</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="lp-actions">
+        <a href="/app" class="btn btn-secondary">Open Workspace</a>
+        <a href="#live-demo" class="btn btn-primary">Try Live Audit</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Interactive Live Audit Widget -->
+    <section class="hero-section" id="live-demo">
+      <div class="wrap">
+        <div class="hero-copy">
+          <div class="eyebrow">FOR WEB DESIGNERS, SEO CONSULTANTS &amp; B2B AGENCIES</div>
+          <h1 class="hero-h1">
+            Turn broken local websites into <span class="accent-text">$1,500 clients</span> and <span class="accent-text">$99/mo retainers</span>.
+          </h1>
+          <p class="hero-sub">
+            AuditForge discovers local businesses in US, UK, Canada &amp; Australia markets, scores their site across SEO, Speed, Security &amp; CRO, exports a <strong>white-label PDF under your agency brand</strong>, generates a <strong>ready-to-paste Fix Pack (Cloudflare, Nginx, JSON-LD &amp; HTML)</strong>, and writes a grounded cold email in under 60 seconds.
+          </p>
+        </div>
+
+        <!-- Live Interactive Audit Demo Card -->
+        <div class="demo-card">
+          <form id="lp-audit-form" class="demo-form">
+            <input
+              type="text"
+              id="lp-audit-url"
+              class="demo-input"
+              placeholder="Enter any domain (e.g. stripe.com or brightsmile-dental-demo.com)"
+              aria-label="Website URL to audit"
+              required
+            >
+            <button type="submit" id="lp-audit-submit" class="btn btn-primary btn-lg">Run Free Instant Audit</button>
+          </form>
+
+          <div class="demo-samples">
+            <span>Or test an instant benchmark:</span>
+            <button type="button" class="sample-pill" data-url="http://brightsmile-dental-demo.com" data-profile="local_clinic">Dental Clinic (Low Score)</button>
+            <button type="button" class="sample-pill" data-url="https://nordic-roast-coffee-demo.com" data-profile="ecommerce_store">Coffee Store (Mid Score)</button>
+            <button type="button" class="sample-pill" data-url="https://pulsemetrics-cloud-demo.io" data-profile="saas_startup">SaaS Startup (High Score)</button>
+          </div>
+
+          <!-- Live Result Output -->
+          <div id="lp-demo-result" class="demo-result" style="display: none;">
+            <div class="demo-result-top">
+              <div>
+                <div class="demo-domain" id="lp-res-domain">—</div>
+                <div class="demo-meta" id="lp-res-meta">—</div>
+              </div>
+              <div class="demo-result-btns">
+                <a id="lp-res-pdf" href="#" target="_blank" rel="noopener" class="btn btn-primary">Download White-Label PDF</a>
+                <a id="lp-res-fixpack" href="#" download class="btn btn-secondary">Download Fix Pack (.md)</a>
+                <a id="lp-res-share" href="#" target="_blank" rel="noopener" class="btn btn-secondary">Shareable Link</a>
+                <a href="/app" class="btn btn-ghost">Open in App &rarr;</a>
+              </div>
+            </div>
+            <div class="demo-scores" id="lp-res-scores"></div>
+            <div class="demo-issues" id="lp-res-issues"></div>
+          </div>
+        </div>
+
+        <!-- Economics Proof Strip -->
+        <div class="proof-strip">
+          <div class="proof-item">
+            <strong>$750 – $2,000</strong>
+            <span>Typical 7-day redesign sprint closed using 1 branded audit</span>
+          </div>
+          <div class="proof-item">
+            <strong>60 Seconds</strong>
+            <span>From foreign lead discovery to white-label PDF &amp; cold email</span>
+          </div>
+          <div class="proof-item">
+            <strong>$79 – $149/mo</strong>
+            <span>Recurring maintenance retainers tracked in Watchlist MRR</span>
+          </div>
+          <div class="proof-item">
+            <strong>100% White-Label</strong>
+            <span>Your studio name, email, website &amp; brand accent on every report</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Interactive Video Walkthrough Theater -->
+    <section class="section section-tinted" id="video-tour">
+      <div class="wrap">
+        <div class="section-intro">
+          <div class="eyebrow">OFFICIAL 1080P PRODUCT WALKTHROUGH</div>
+          <h2>Watch how AuditForge works from prospect discovery to paid retainer.</h2>
+          <p>A complete 4-minute guided tour covering every menu, live OpenStreetMap lead discovery, White-Label PDFs, Auto Fix Pack code, and global USD billing.</p>
+        </div>
+
+        <div class="video-theater" id="lp-video-showcase" data-youtube-url="">
+          <div class="video-stage">
+            <div class="video-chrome">
+              <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="video-chrome-title">AuditForge Complete Platform Walkthrough · Full HD 1080p</div>
+              <a id="lp-youtube-ext-link" href="#" target="_blank" rel="noopener" class="yt-pill" style="display: none;">Watch on YouTube &rarr;</a>
+            </div>
+            <div class="video-frame-wrap">
+              <video
+                id="lp-tutorial-video"
+                class="tutorial-video"
+                controls
+                playsinline
+                preload="metadata"
+                poster="/static/img/video-poster.png?v=1.3.0"
+              >
+                <source src="/static/video/auditforge-tutorial.mp4?v=1.3.0" type="video/mp4">
+                <track kind="subtitles" srclang="en" label="English" src="/static/video/auditforge-tutorial-en.vtt?v=1.3.0">
+                Your browser does not support HTML5 video playback.
+              </video>
+            </div>
+          </div>
+
+          <aside class="video-chapters" aria-label="Video Chapters">
+            <div class="chapters-head">
+              <strong>Jump to Any Menu</strong>
+              <span class="mono">04:36 HD</span>
+            </div>
+            <div class="chapter-list" id="lp-chapter-list">
+              <button type="button" class="chapter-btn is-active" data-seek="0"><span class="ch-time">00:00</span><span class="ch-label">Intro &amp; 4-Step Engine</span></button>
+              <button type="button" class="chapter-btn" data-seek="26"><span class="ch-time">00:26</span><span class="ch-label">Sales Page &amp; ROI Demo</span></button>
+              <button type="button" class="chapter-btn" data-seek="53"><span class="ch-time">00:53</span><span class="ch-label">Workspace &amp; KPIs</span></button>
+              <button type="button" class="chapter-btn" data-seek="73"><span class="ch-time">01:13</span><span class="ch-label">1. Instant Audit &amp; PDF</span></button>
+              <button type="button" class="chapter-btn" data-seek="103"><span class="ch-time">01:43</span><span class="ch-label">Auto Fix Pack Code</span></button>
+              <button type="button" class="chapter-btn" data-seek="134"><span class="ch-time">02:14</span><span class="ch-label">2. Live Prospect Finder</span></button>
+              <button type="button" class="chapter-btn" data-seek="166"><span class="ch-time">02:46</span><span class="ch-label">3. Batch Scanner</span></button>
+              <button type="button" class="chapter-btn" data-seek="183"><span class="ch-time">03:03</span><span class="ch-label">4. Lead CRM &amp; Pitch</span></button>
+              <button type="button" class="chapter-btn" data-seek="207"><span class="ch-time">03:27</span><span class="ch-label">5. Retainer Watchlist</span></button>
+              <button type="button" class="chapter-btn" data-seek="228"><span class="ch-time">03:48</span><span class="ch-label">6. White-Label &amp; USD</span></button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Step Agency Revenue Pipeline -->
+    <section class="section" id="workflow">
+      <div class="wrap">
+        <div class="section-intro">
+          <div class="eyebrow">THE 4-STEP REVENUE ENGINE</div>
+          <h2>Stop sending generic cold emails. Lead with undeniable technical proof.</h2>
+          <p>Business owners ignore "I can redesign your website" emails. They reply when you show them 3 real errors costing them Google rankings and phone calls today.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <h3>Discover Foreign Prospects</h3>
+            <p>Pick a high-ticket niche (Dental Clinics, Law Firms, MedSpas, Roofing/HVAC) and a target city in the US, UK, Canada, or Australia. AuditForge pulls real local businesses and extracts public emails &amp; CMS tech stacks automatically.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <h3>Scan &amp; Rank Opportunities</h3>
+            <p>Batch-scan up to 100 domains concurrently across 18+ real SEO, TTFB speed, HTTPS/security header, and mobile CRO checks. Weakest high-value targets rise straight to the top via Opportunity Score.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <h3>Pitch PDF &amp; Deliver Fix Pack</h3>
+            <p>Send a branded PDF or live link (<code>/report/id</code>) with an auto-written cold email. Once they say yes, open the 1-click <strong>Implementation Fix Pack</strong> for copy-paste Cloudflare, Nginx, JSON-LD &amp; SEO code.</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">04</div>
+            <h3>Convert Into Monthly Retainers</h3>
+            <p>Once you deliver the redesign or SEO sprint, enroll the client in Retainer Watchlist ($79–$149/mo) to track score deltas, uptime regressions, and recurring agency MRR.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Bento Grid -->
+    <section class="section section-tinted" id="features">
+      <div class="wrap">
+        <div class="section-intro">
+          <div class="eyebrow">BUILT FOR SPEED &amp; CONVERSION</div>
+          <h2>Everything an outbound web studio needs in one focused workspace.</h2>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card bento-spotlight">
+            <div class="spotlight-copy">
+              <div class="spotlight-eyebrow">
+                <span class="new-pill">NEW FEATURE</span>
+                <span class="bento-tag" style="margin:0;">Done-For-You Execution</span>
+              </div>
+              <h3>Auto-Generated Implementation Fix Pack &amp; Copy-Paste Code</h3>
+              <p>
+                Most audit tools only tell you what is broken. AuditForge automatically generates a tailored, step-by-step remediation playbook for every single critical &amp; warning finding on the target site — complete with projected score lift, time estimates, and 1-click copyable snippets or a downloadable developer handoff guide (<code>.md</code>).
+              </p>
+              <div class="spotlight-chips">
+                <span>Cloudflare (No-Code)</span>
+                <span>Nginx Config</span>
+                <span>Apache .htaccess</span>
+                <span>Schema.org JSON-LD</span>
+                <span>SEO Title &amp; Meta</span>
+                <span>Downloadable .md Guide</span>
+              </div>
+            </div>
+            <div class="spotlight-code-preview" aria-label="Example auto-generated Fix Pack code">
+              <div class="spotlight-code-bar">
+                <span class="spotlight-code-title">Implementation Fix Pack · Cloudflare / Nginx / JSON-LD</span>
+                <span class="spotlight-lift">77 &rarr; 98/100 Est.</span>
+              </div>
+              <pre class="spotlight-pre"><code># 1. Missing Security Headers (Cloudflare / Nginx)
+add_header Strict-Transport-Security "max-age=31536000" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+
+# 2. Auto-Tailored Schema.org JSON-LD
+&lt;script type="application/ld+json"&gt;
+{ "@context": "https://schema.org", "@type": "Dentist", ... }
+&lt;/script&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <span class="bento-tag">Lead Generation</span>
+            <h3>Zero-Key Prospect Finder</h3>
+            <p>Works live out of the box via OpenStreetMap Places, plus plug-in adapters for Serper.dev Google Maps and Google Places API. Auto-crawls home &amp; contact pages for emails and CMS detection (WordPress, Wix, Squarespace, Legacy jQuery).</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag">Sales Asset</span>
+            <h3>White-Label PDF &amp; Live Links</h3>
+            <p>Export executive-grade ReportLab PDFs or instant shareable web reports styled with your agency name, tagline, hex accent color, and booking link — zero AuditForge watermark on Pro &amp; Agency plans.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag">Outbound CRM</span>
+            <h3>Grounded Cold Email Studio &amp; CSV</h3>
+            <p>Track prospects across New &rarr; Audit Sent &rarr; Replied &rarr; Proposal &rarr; Won. Every lead gets a tailored cold pitch backed by their real metrics, plus 1-click CSV export for Instantly, Smartlead, or Lemlist.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag">Recurring Revenue</span>
+            <h3>Client Retainer Watchlist</h3>
+            <p>Monitor paying clients and local competitors on demand. Spot score drops, broken SSL, or slow TTFB regressions early and prove ongoing monthly retainer ROI.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag">Global Payments</span>
+            <h3>Modular USD Billing &amp; Crypto</h3>
+            <p>Accept global SaaS cards and VAT automatically via Lemon Squeezy, Stripe Checkout, or Paddle — or collect borderless USDT/Crypto invoices via NOWPayments and Cryptomus with verified webhooks.</p>
+          </div>
+          <div class="bento-card">
+            <span class="bento-tag">Own Your Stack</span>
+            <h3>Deploy Anywhere in 5 Minutes</h3>
+            <p>Clean Python 3.12 + FastAPI + PostgreSQL/SQLite codebase with ready-to-deploy Dockerfile, Render Blueprint, Railway, Fly.io, and Hetzner VPS + Caddy SSL configs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Agency ROI Calculator -->
+    <section class="section" id="roi">
+      <div class="wrap">
+        <div class="roi-box">
+          <div class="roi-controls">
+            <div class="eyebrow">AGENCY ROI CALCULATOR</div>
+            <h2>One closed client pays for 4+ years of AuditForge Pro.</h2>
+            <p class="roi-lead">Adjust your monthly outreach pace and sprint pricing to project realistic agency revenue.</p>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="roi-emails">Personalized audits sent / month</label>
+                <strong id="roi-emails-val" class="mono">50</strong>
+              </div>
+              <input type="range" id="roi-emails" min="10" max="200" step="5" value="50">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="roi-rate">Close rate (%)</label>
+                <strong id="roi-rate-val" class="mono">6%</strong>
+              </div>
+              <input type="range" id="roi-rate" min="2" max="15" step="1" value="6">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="roi-sprint">Avg. Redesign / SEO Sprint (USD)</label>
+                <strong id="roi-sprint-val" class="mono">$1,200</strong>
+              </div>
+              <input type="range" id="roi-sprint" min="500" max="3000" step="100" value="1200">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="roi-retainer">Monthly Maintenance Retainer (USD)</label>
+                <strong id="roi-retainer-val" class="mono">$99/mo</strong>
+              </div>
+              <input type="range" id="roi-retainer" min="49" max="199" step="10" value="99">
+            </div>
+          </div>
+
+          <div class="roi-output">
+            <div class="roi-stat">
+              <span>Projected New Clients / Month</span>
+              <strong id="roi-out-clients">3</strong>
+            </div>
+            <div class="roi-stat">
+              <span>Monthly Sprint Revenue</span>
+              <strong id="roi-out-sprint" class="accent-text">$3,600</strong>
+            </div>
+            <div class="roi-stat">
+              <span>Retainer MRR After 6 Months (50% convert)</span>
+              <strong id="roi-out-mrr">$891/mo</strong>
+            </div>
+            <div class="roi-stat roi-stat-highlight">
+              <span>ROI vs. AuditForge Pro ($29/mo)</span>
+              <strong id="roi-out-multiple">124x</strong>
+            </div>
+            <a href="/app" class="btn btn-primary btn-lg" style="width: 100%; justify-content: center;">Start Finding Leads Now</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stack Replacement Comparison -->
+    <section class="section section-tinted">
+      <div class="wrap">
+        <div class="section-intro">
+          <div class="eyebrow">WHY AGENCIES SWITCH</div>
+          <h2>Replace a $240+/mo fragmented tool stack with one focused platform.</h2>
+        </div>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>AuditForge ($29/mo)</th>
+                <th>Typical Separate SaaS Stack ($240+/mo)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Foreign Local Business Discovery &amp; Email Extraction</td>
+                <td class="yes">Included (OSM + Serper + Google Places)</td>
+                <td class="no">$49–$99/mo separate lead scraper</td>
+              </tr>
+              <tr>
+                <td>Batch SEO, Speed, Security &amp; CRO Website Auditor</td>
+                <td class="yes">Included (up to 100 domains/run)</td>
+                <td class="no">$79+/mo technical SEO crawler</td>
+              </tr>
+              <tr>
+                <td>White-Label Branded PDF &amp; Shareable Report Link</td>
+                <td class="yes">Included (your brand, logo &amp; accent)</td>
+                <td class="no">$49+/mo reporting addon</td>
+              </tr>
+              <tr>
+                <td>Auto-Generated Fix Pack &amp; Copy-Paste Code (Cloudflare / Nginx / JSON-LD)</td>
+                <td class="yes">Included for every audit + .md dev guide</td>
+                <td class="no">Only lists errors — zero implementation code</td>
+              </tr>
+              <tr>
+                <td>Audit-Grounded Personalized Cold Email Generator</td>
+                <td class="yes">Included (auto-cites top 3 real issues)</td>
+                <td class="no">Manual writing or separate AI copy tool</td>
+              </tr>
+              <tr>
+                <td>B2B Lead Pipeline CRM + Client Retainer Watchlist</td>
+                <td class="yes">Included + 1-click CSV export</td>
+                <td class="no">$39–$69/mo CRM + uptime monitor</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing & Live Checkout Section -->
+    <section class="section" id="pricing">
+      <div class="wrap">
+        <div class="section-intro">
+          <div class="eyebrow">TRANSPARENT SAAS PRICING</div>
+          <h2>Start free. Upgrade when you close your first client.</h2>
+          <p>Pay globally via card (Lemon Squeezy / Stripe / Paddle) or borderless USDT / Crypto.</p>
+
+          <div class="billing-controls">
+            <div class="billing-toggle" role="group" aria-label="Billing interval">
+              <button type="button" class="toggle-btn is-active" data-cycle="monthly">Monthly</button>
+              <button type="button" class="toggle-btn" data-cycle="annual">Annual <span class="save-pill">Save 20%</span></button>
+            </div>
+
+            <div class="checkout-prefs">
+              <input type="email" id="lp-checkout-email" class="pref-input" placeholder="your@agency.com (for checkout receipt)">
+              <select id="lp-checkout-provider" class="pref-select" aria-label="Payment gateway">
+                <option value="lemonsqueezy">Lemon Squeezy (Cards + Global VAT)</option>
+                <option value="stripe">Stripe Checkout (Cards)</option>
+                <option value="paddle">Paddle Billing (MoR)</option>
+                <option value="crypto">USDT / Crypto (NOWPayments / Cryptomus)</option>
+                <option value="mock">Instant Sandbox Test</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pricing-grid" id="lp-pricing-grid"></div>
+        <div id="lp-checkout-feedback" class="checkout-feedback" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section section-tinted" id="faq">
+      <div class="wrap faq-wrap">
+        <div class="section-intro">
+          <div class="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+          <h2>Everything you need to know before launching.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does AuditForge run real live website audits or mock scores?</summary>
+            <p>Both. Entering any live domain performs real async HTTP crawling, TTFB timing, HTTPS/security header inspection, HTML SEO &amp; CRO analysis, and robots.txt/sitemap checks. Demo benchmark profiles are also included for instant 1-second previews and testing.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does AuditForge help fix the issues it finds, or only report them?</summary>
+            <p>It gives you ready-to-apply fixes for every single finding. Click <strong>Fix Pack &amp; Code</strong> on any audit report to get step-by-step instructions, estimated score lift, and copy-paste snippets tailored to that exact domain — including Cloudflare Transform Rules, Nginx &amp; Apache <code>.htaccess</code> security/caching headers, Schema.org JSON-LD markup, optimized <code>&lt;title&gt;</code>/meta tags, and a downloadable Markdown (<code>.md</code>) developer handoff guide.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does Prospect Finder discover foreign leads without paid APIs?</summary>
+            <p>Out of the box, Prospect Finder queries OpenStreetMap's Nominatim and Overpass APIs (free, global, zero API key required) to locate real clinics, law firms, contractors, and local businesses with websites, then crawls their public homepage &amp; contact page for emails and CMS tech stacks. You can also plug in Serper.dev or Google Places API keys anytime.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are the PDF reports and shareable web links 100% white-labeled?</summary>
+            <p>Yes. On Pro Freelancer and Agency Growth plans, your studio name, tagline, contact email, website link, and custom hex accent color replace AuditForge branding across every downloaded PDF and public <code>/report/{id}</code> URL.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which international USD payment gateways are supported?</summary>
+            <p>AuditForge ships with live production integrations and cryptographically verified webhooks for Lemon Squeezy (Merchant of Record with global VAT handling), Stripe Checkout, Paddle Billing, and USDT/Crypto invoices via NOWPayments or Cryptomus.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I export discovered leads to Instantly, Smartlead, or HubSpot?</summary>
+            <p>Yes. Both Prospect Finder and Lead CRM include 1-click UTF-8 CSV export containing company name, domain, extracted email, niche, site health score, opportunity score, and personalized cold email subject &amp; body.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Banner -->
+    <section class="section">
+      <div class="wrap">
+        <div class="final-cta">
+          <div>
+            <h2>Ready to land your next $1,500 web design or SEO client?</h2>
+            <p>Open the live AuditForge workspace right now — find 10 foreign leads, run your first batch audit, and export a white-label PDF in under 2 minutes.</p>
+          </div>
+          <div class="final-cta-btns">
+            <a href="/app" class="btn btn-white btn-lg">Launch AuditForge Workspace &rarr;</a>
+            <a href="/docs" class="btn btn-outline-white btn-lg">Explore API Docs</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-footer" id="site-footer">
+    <div class="wrap">
+      <div class="lp-footer-grid">
+        <div class="lp-footer-brand">
+          <a href="/launch" class="brand">
+            <img src="/static/img/logo-mark.svg?v=1.3.0" alt="AuditForge" class="brand-logo" width="34" height="34">
+            <span class="brand-name">Audit<span class="brand-accent">Forge</span></span>
+          </a>
+          <p class="lp-footer-desc">
+            Turn technical website audits into high-ticket USD web design deals and recurring monthly retainers — with automated prospect discovery, white-label PDFs, and built-in outreach CRM.
+          </p>
+          <div class="lp-footer-badges">
+            <span class="lp-trust-pill">White-Label Ready</span>
+            <span class="lp-trust-pill">Global USD Billing</span>
+            <span class="lp-trust-pill">Self-Hostable</span>
+          </div>
+        </div>
+
+        <div class="lp-footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#demo">Live Audit Demo</a></li>
+            <li><a href="#features">Feature Stack</a></li>
+            <li><a href="#roi">ROI Calculator</a></li>
+            <li><a href="#pricing">Pricing &amp; Plans</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="lp-footer-col">
+          <h4>Workspace</h4>
+          <ul>
+            <li><a href="/app">Launch App</a></li>
+            <li><a href="/app#audit">Instant Audit</a></li>
+            <li><a href="/app#prospects">Prospect Finder</a></li>
+            <li><a href="/app#crm">Lead CRM &amp; Pitch</a></li>
+            <li><a href="/app#watchlist">Retainer Watchlist</a></li>
+          </ul>
+        </div>
+
+        <div class="lp-footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="/docs" target="_blank" rel="noopener">OpenAPI Docs</a></li>
+            <li><a href="/api/health" target="_blank" rel="noopener">System Health</a></li>
+            <li><a href="/api/billing/status" target="_blank" rel="noopener">Gateway Readiness</a></li>
+            <li><a href="/api/export/zip">Download Source ZIP</a></li>
+          </ul>
+        </div>
+
+        <div class="lp-footer-col">
+          <h4>Legal &amp; Billing</h4>
+          <ul>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/terms#billing">Billing &amp; Refunds</a></li>
+          </ul>
+          <div class="lp-gateway-tags" aria-label="Supported payment gateways">
+            <span>Lemon Squeezy</span>
+            <span>Stripe</span>
+            <span>Paddle</span>
+            <span>USDT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-footer-bottom">
+        <div class="footer-copy">
+          &copy; 2026 AuditForge. Built for modern web agencies &amp; independent technical consultants.
+        </div>
+        <a href="/api/health" target="_blank" rel="noopener" class="lp-status-pill">
+          <span class="lp-status-dot" aria-hidden="true"></span>
+          <span>All systems operational</span>
+          <span class="lp-version-tag">v1.1.0</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/landing.js?v=1.2.1"></script>
+</body>
+</html>

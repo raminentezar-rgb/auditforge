@@ -1,0 +1,7 @@
+# Replace auditforge.yourdomain.com with your real domain pointing to your VPS IP.
+# Caddy automatically provisions and renews free Let's Encrypt HTTPS certificates.
+
+auditforge.yourdomain.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000
+}

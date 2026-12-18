@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuditForge — Website Audit Micro-SaaS &amp; B2B Lead Generation Engine</title>
+  <meta name="description" content="Audit any website for technical SEO, speed, security, and conversion leaks in seconds. Export white-label PDF reports and generate personalized B2B outreach pitches.">
+  <meta name="theme-color" content="#0F766E">
+  <meta property="og:image" content="/static/img/og-preview.png?v=1.3.0">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg?v=1.3.0">
+  <link rel="icon" href="/favicon.ico?v=1.3.0" sizes="any">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=1.3.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css?v=1.3.8">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/app" class="brand" id="brand-home-link">
+        <img src="/static/img/logo-mark.svg?v=1.3.0" alt="AuditForge" class="brand-logo" width="34" height="34">
+        <span class="brand-name" id="header-brand-name">Audit<span class="brand-accent">Forge</span></span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary Workspace">
+        <button type="button" class="nav-tab is-active" data-view="audit" id="nav-tab-audit">Instant Audit</button>
+        <button type="button" class="nav-tab" data-view="prospects" id="nav-tab-prospects">Prospect Finder</button>
+        <button type="button" class="nav-tab" data-view="batch" id="nav-tab-batch">Batch Scanner</button>
+        <button type="button" class="nav-tab" data-view="crm" id="nav-tab-crm">Lead CRM</button>
+        <button type="button" class="nav-tab" data-view="autopilot" id="nav-tab-autopilot">Autopilot <span class="ap-nav-dot" id="ap-nav-dot" aria-hidden="true"></span></button>
+        <button type="button" class="nav-tab" data-view="watchlist" id="nav-tab-watchlist">Watchlist</button>
+        <button type="button" class="nav-tab" data-view="settings" id="nav-tab-settings">White-Label &amp; Plans</button>
+      </nav>
+
+      <div class="header-status">
+        <a href="/launch" class="btn btn-ghost" id="btn-open-landing">Sales Page</a>
+        <a href="/api/export/zip" class="btn btn-ghost" id="btn-export-zip" download="auditforge.zip">ZIP</a>
+        <span class="plan-chip" id="active-plan-chip">Agency Growth</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Compact Revenue & Activity Summary -->
+    <section class="metrics-strip" aria-label="Workspace Revenue Metrics">
+      <div class="metric-tile">
+        <div class="metric-label">Open Sales Pipeline</div>
+        <div class="metric-value" id="kpi-open-pipeline">$0</div>
+        <div class="metric-sub" id="kpi-total-leads">0 active B2B leads</div>
+      </div>
+      <div class="metric-tile">
+        <div class="metric-label">Closed Redesign Revenue</div>
+        <div class="metric-value" id="kpi-won-revenue">$0</div>
+        <div class="metric-sub">One-time projects won</div>
+      </div>
+      <div class="metric-tile">
+        <div class="metric-label">Retainer Watchlist MRR</div>
+        <div class="metric-value" id="kpi-retainer-mrr">$0/mo</div>
+        <div class="metric-sub" id="kpi-monitored-count">0 monitored sites</div>
+      </div>
+      <div class="metric-tile">
+        <div class="metric-label">Audits Completed</div>
+        <div class="metric-value" id="kpi-total-audits">0</div>
+        <div class="metric-sub" id="kpi-avg-score">Avg health: —</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: INSTANT WEBSITE AUDIT (Public Lead Magnet + Report Inspector) -->
+    <section class="view-panel is-active" id="view-audit">
+      <div class="hero-card">
+        <h1 class="hero-title">Turn technical website audits into high-ticket clients and recurring retainers.</h1>
+        <p class="hero-lead">
+          Inspect any domain across SEO, server speed, security headers, and conversion readiness. Export a white-label PDF report, generate a ready-to-paste Implementation Fix Pack, or convert weak sites straight into personalized B2B leads.
+        </p>
+
+        <form class="audit-form" id="single-audit-form">
+          <input
+            type="text"
+            class="input-url"
+            id="audit-url-input"
+            placeholder="https://example.com or domain.com"
+            aria-label="Website URL to audit"
+            required
+          >
+          <button type="submit" class="btn btn-primary btn-lg" id="btn-run-audit">Run Website Audit</button>
+        </form>
+
+        <div class="hero-samples">
+          <span>Try an instant benchmark sample:</span>
+          <button type="button" class="sample-btn" data-sample-url="http://brightsmile-dental-demo.com" data-sample-profile="local_clinic" id="btn-sample-clinic">
+            Local Dental Clinic (Low Score)
+          </button>
+          <button type="button" class="sample-btn" data-sample-url="https://nordic-roast-coffee-demo.com" data-sample-profile="ecommerce_store" id="btn-sample-ecommerce">
+            Specialty Coffee Store (Mid Score)
+          </button>
+          <button type="button" class="sample-btn" data-sample-url="https://pulsemetrics-cloud-demo.io" data-sample-profile="saas_startup" id="btn-sample-saas">
+            B2B SaaS Startup (High Score)
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Report Display -->
+      <div class="card" id="active-report-card" style="display: none;">
+        <div class="report-header">
+          <div>
+            <h2 class="report-domain" id="report-domain">—</h2>
+            <div class="report-meta" id="report-meta">—</div>
+          </div>
+          <div class="report-actions">
+            <a class="btn btn-primary" id="btn-download-pdf" href="#" target="_blank" rel="noopener">Download White-Label PDF</a>
+            <button type="button" class="btn btn-secondary" id="btn-open-fix-pack">Fix Pack &amp; Code</button>
+            <a class="btn btn-secondary" id="btn-open-proposal" href="#" target="_blank" rel="noopener">Client Proposal</a>
+            <a class="btn btn-secondary" id="btn-share-report" href="#" target="_blank" rel="noopener">Shareable Link</a>
+            <button type="button" class="btn btn-secondary" id="btn-save-as-lead">Save to Lead CRM</button>
+          </div>
+        </div>
+
+        <div class="inline-note" id="report-mode-note" style="display: none;"></div>
+
+        <div class="score-row" id="report-scores-grid"></div>
+
+        <!-- Ready-to-Paste Implementation Fix Pack Panel -->
+        <div class="fix-pack-panel" id="fix-pack-panel" style="display: none;">
+          <div class="fix-pack-head">
+            <div>
+              <div class="fix-pack-title-row">
+                <h3 class="fix-pack-title">Implementation Fix Pack &amp; Ready Code</h3>
+                <span class="badge badge-passed" id="fix-pack-lift-badge">Projected: 98/100</span>
+              </div>
+              <p class="fix-pack-sub" id="fix-pack-summary">Copy-paste code snippets and step-by-step instructions tailored to every finding below.</p>
+            </div>
+            <div class="report-actions">
+              <a class="btn btn-primary" id="btn-download-fix-pack-md" href="#" download>Download Guide (.md)</a>
+              <button type="button" class="btn btn-ghost" id="btn-close-fix-pack">Hide</button>
+            </div>
+          </div>
+          <div class="fix-pack-list" id="fix-pack-list"></div>
+        </div>
+
+        <div class="filter-bar" id="findings-filter-bar">
+          <button type="button" class="filter-chip is-active" data-filter="all">All Findings</button>
+          <button type="button" class="filter-chip" data-filter="critical">Critical</button>
+          <button type="button" class="filter-chip" data-filter="warning">Warnings</button>
+          <button type="button" class="filter-chip" data-filter="passed">Passed</button>
+        </div>
+
+        <div class="findings-list" id="report-findings-list"></div>
+      </div>
+
+      <!-- Recent Audits Table -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Recent Audit History</h2>
+            <p class="section-sub">Click any past scan to reopen findings, copy ready Fix Pack code, export PDF, or remove old entries.</p>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn btn-danger-ghost" id="btn-delete-selected-audits" style="display: none;">Delete Selected</button>
+            <button type="button" class="btn btn-ghost" id="btn-clear-demo-audits" title="Remove all demo and fallback test scans">Clear Demo Scans</button>
+            <button type="button" class="btn btn-danger-ghost" id="btn-clear-all-audits" title="Delete all saved audit history">Clear All</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 32px;"><input type="checkbox" id="audits-select-all" aria-label="Select all visible audits"></th>
+                <th>Domain</th>
+                <th>Overall</th>
+                <th>SEO</th>
+                <th>Speed</th>
+                <th>Security</th>
+                <th>Opportunity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recent-audits-tbody">
+              <tr><td colspan="8" class="empty-state">No audits yet. Run your first audit above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AUTOMATED FOREIGN PROSPECT FINDER -->
+    <section class="view-panel" id="view-prospects">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Automated Foreign Prospect Finder</h2>
+            <p class="section-sub">
+              Discover US, UK, Canada &amp; Australia local businesses automatically via OpenStreetMap Places (free, no key needed), Serper.dev, or Google Places. Auto-extract public contact emails, CMS tech stack, and redesign signals — then audit &amp; push straight into your Lead CRM.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-prospect-demo-run">Instant Demo Search</button>
+        </div>
+
+        <form id="prospect-discover-form" class="form-grid">
+          <div class="field">
+            <label for="prospect-niche-select">Target Industry / Niche (30 Presets + Custom)</label>
+            <select id="prospect-niche-select" class="field-select">
+              <optgroup label="Hospitality &amp; Tourism">
+                <option value="hotels_resorts">Hotels, Resorts &amp; Boutique Stays (~$2,200 avg deal)</option>
+                <option value="travel_agencies">Travel Agencies &amp; Tour Operators (~$1,600 avg deal)</option>
+                <option value="vacation_rentals">Guest Houses, Villas &amp; Hostels (~$1,300 avg deal)</option>
+                <option value="coffee_restaurants">Specialty Coffee &amp; Boutique Restaurants (~$950 avg deal)</option>
+                <option value="wedding_events">Wedding Venues &amp; Event Planners (~$1,800 avg deal)</option>
+              </optgroup>
+              <optgroup label="Automotive &amp; Mobility">
+                <option value="car_dealerships">Car Dealerships &amp; Auto Showrooms (~$2,000 avg deal)</option>
+                <option value="car_rental">Car Rentals &amp; Yacht / Boat Charters (~$1,500 avg deal)</option>
+                <option value="auto_repair">Auto Repair, Body Shops &amp; Detailing (~$1,100 avg deal)</option>
+              </optgroup>
+              <optgroup label="Healthcare &amp; Clinics">
+                <option value="dental" selected>Dental Clinics &amp; Orthodontics (~$1,500 avg deal)</option>
+                <option value="medspa">MedSpas, Hair Transplant &amp; Aesthetic Clinics (~$1,800 avg deal)</option>
+                <option value="medical_clinics">Private Medical Clinics &amp; Specialists (~$1,800 avg deal)</option>
+                <option value="physio_chiro">Physiotherapy, Chiropractors &amp; Wellness (~$1,300 avg deal)</option>
+                <option value="opticians">Opticians &amp; Eye Care Clinics (~$1,300 avg deal)</option>
+                <option value="pharmacies">Pharmacies &amp; Health Boutiques (~$1,100 avg deal)</option>
+                <option value="vet_clinic">Veterinary Clinics &amp; Pet Hospitals (~$1,300 avg deal)</option>
+              </optgroup>
+              <optgroup label="Professional &amp; B2B Services">
+                <option value="law_firm">Law Firms &amp; Attorneys (~$2,000 avg deal)</option>
+                <option value="accounting_tax">Accounting, Tax &amp; CPA Firms (~$1,600 avg deal)</option>
+                <option value="insurance">Insurance Agencies &amp; Brokers (~$1,500 avg deal)</option>
+                <option value="architecture_design">Architecture &amp; Interior Design Studios (~$2,200 avg deal)</option>
+                <option value="it_consulting">IT, Marketing &amp; B2B Consulting Firms (~$1,800 avg deal)</option>
+                <option value="logistics_moving">Logistics, Moving &amp; Storage Companies (~$1,500 avg deal)</option>
+              </optgroup>
+              <optgroup label="Real Estate &amp; Construction">
+                <option value="real_estate">Real Estate Agencies &amp; Property Developers (~$1,600 avg deal)</option>
+                <option value="roofing_hvac">Roofing, HVAC &amp; Plumbing Contractors (~$1,400 avg deal)</option>
+                <option value="solar_electrical">Solar Energy &amp; Electrical Contractors (~$1,800 avg deal)</option>
+                <option value="landscaping_remodel">Landscaping, Pools &amp; Home Remodeling (~$1,500 avg deal)</option>
+              </optgroup>
+              <optgroup label="Retail, Beauty, Fitness &amp; Education">
+                <option value="jewelry_luxury">Jewelry, Watches &amp; Luxury Boutiques (~$1,800 avg deal)</option>
+                <option value="furniture_decor">Furniture &amp; Home Decor Showrooms (~$1,600 avg deal)</option>
+                <option value="salons_barbers">Hair Salons, Barbers &amp; Beauty Studios (~$950 avg deal)</option>
+                <option value="fitness">Gyms, Yoga &amp; Boutique Fitness Studios (~$1,200 avg deal)</option>
+                <option value="education_academies">Private Academies, Language &amp; Driving Schools (~$1,400 avg deal)</option>
+              </optgroup>
+              <optgroup label="Custom Search">
+                <option value="custom">Custom Industry (Type Any Keyword...)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="prospect-location-input">Target City / Region (Worldwide Smart Search)</label>
+            <div class="city-combo" id="prospect-city-combo">
+              <input
+                type="text"
+                id="prospect-location-input"
+                class="field-input city-combo-input"
+                value="Austin, TX"
+                placeholder="Type any city worldwide (e.g. Paris, Miami, London, Antalya...)"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="city-suggestions-menu"
+                required
+              >
+              <button type="button" class="city-clear-btn" id="btn-clear-city" title="Clear city" aria-label="Clear city">&times;</button>
+              <div class="city-dropdown" id="city-suggestions-menu" role="listbox" style="display: none;"></div>
+            </div>
+          </div>
+
+          <div class="field full" id="prospect-custom-niche-wrap" style="display: none;">
+            <label for="prospect-custom-niche-input">Custom Industry Keyword (Any Business Type Worldwide)</label>
+            <input type="text" id="prospect-custom-niche-input" class="field-input" placeholder="e.g. yacht charter, bakery, coworking space, plastic surgery, car wash, photography studio">
+          </div>
+
+          <div class="field full">
+            <div class="city-chips" id="prospect-city-chips">
+              <span class="chips-label">Quick global markets:</span>
+              <button type="button" class="sample-btn" data-city="Austin, TX">Austin, TX</button>
+              <button type="button" class="sample-btn" data-city="Miami, FL">Miami, FL</button>
+              <button type="button" class="sample-btn" data-city="Denver, CO">Denver, CO</button>
+              <button type="button" class="sample-btn" data-city="London, UK">London, UK</button>
+              <button type="button" class="sample-btn" data-city="Toronto, Canada">Toronto, CA</button>
+              <button type="button" class="sample-btn" data-city="Sydney, Australia">Sydney, AU</button>
+              <button type="button" class="sample-btn" data-city="Dubai, UAE">Dubai, UAE</button>
+              <button type="button" class="sample-btn" data-city="Antalya, Turkey">Antalya, TR</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prospect-provider-select">Discovery Source</label>
+            <select id="prospect-provider-select" class="field-select">
+              <option value="auto">Auto (Best Configured Live Source)</option>
+              <option value="osm">OpenStreetMap Places (Free Live — No API Key)</option>
+              <option value="serper">Serper.dev Google Maps (SERPER_API_KEY)</option>
+              <option value="google_places">Google Places API v1 (GOOGLE_PLACES_API_KEY)</option>
+              <option value="demo">Instant Curated Demo Dataset</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="prospect-limit-select">Max Prospects to Fetch</label>
+            <select id="prospect-limit-select" class="field-select">
+              <option value="5">5 prospects (Fastest)</option>
+              <option value="10" selected>10 prospects (Recommended)</option>
+              <option value="15">15 prospects</option>
+              <option value="20">20 prospects</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="prospect-enrich-toggle" checked>
+              Auto-crawl each website &amp; Contact page to extract public emails, phone numbers, CMS tech stack &amp; redesign signals
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="prospect-demo-toggle">
+              Use instant offline demo dataset (no external network requests)
+            </label>
+          </div>
+
+          <div class="field full">
+            <div class="report-actions">
+              <button type="submit" class="btn btn-primary" id="btn-discover-prospects">Find Foreign Prospects</button>
+              <span class="mono" id="prospect-provider-status" style="color: var(--ink-muted); font-size: 0.8rem;"></span>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="prospect-results-card" style="display: none;">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Discovered B2B Prospects <span class="badge" id="prospect-mode-badge" style="margin-left: 8px; display: none;"></span></h2>
+            <p class="section-sub" id="prospect-results-summary"></p>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn btn-primary" id="btn-import-selected-prospects">Audit Selected &amp; Push to CRM</button>
+            <button type="button" class="btn btn-secondary" id="btn-send-prospects-to-batch">Send to Batch Scanner</button>
+            <button type="button" class="btn btn-ghost" id="btn-export-prospects-csv">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="inline-note" id="prospect-results-note" style="display: none;"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 34px;"><input type="checkbox" id="prospect-select-all" checked aria-label="Select all prospects"></th>
+                <th>Business &amp; Website</th>
+                <th>Contact Email &amp; Phone</th>
+                <th>CMS Stack &amp; Signals</th>
+                <th>Est. Deal</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="prospect-results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BATCH LEAD FINDER -->
+    <section class="view-panel" id="view-batch">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Batch Prospect Scanner</h2>
+            <p class="section-sub">
+              Paste a list of target business domains (one per line). AuditForge scans them concurrently, ranks the weakest sites with the highest Opportunity Score, and writes tailored cold outreach emails automatically.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-load-sample-batch">Load 3 Demo Prospects</button>
+        </div>
+
+        <form id="batch-scan-form" class="form-grid">
+          <div class="field full">
+            <label for="batch-urls-textarea">Target Prospect Domains (one per line)</label>
+            <textarea
+              id="batch-urls-textarea"
+              class="field-textarea"
+              placeholder="brightsmile-dental-demo.com&#10;nordic-roast-coffee-demo.com&#10;pulsemetrics-cloud-demo.io"
+              required
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="batch-niche-input">Target Industry / Niche</label>
+            <input type="text" id="batch-niche-input" class="field-input" value="Local Service Business" placeholder="e.g. Dental Clinics, Law Firms, Shopify Brands">
+          </div>
+
+          <div class="field">
+            <label>Scan Mode</label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="batch-auto-leads" checked>
+              Automatically add results &amp; outreach pitches to Lead CRM
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="batch-demo-mode">
+              Use instant offline demo profiles (fast preview)
+            </label>
+          </div>
+
+          <div class="field full">
+            <div>
+              <button type="submit" class="btn btn-primary" id="btn-run-batch">Scan Prospects &amp; Rank Opportunities</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="batch-results-card" style="display: none;">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Ranked Prospect Opportunities</h2>
+            <p class="section-sub" id="batch-results-summary"></p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-goto-crm-from-batch">Open Lead CRM</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Company / Domain</th>
+                <th>Health Score</th>
+                <th>Opportunity</th>
+                <th>Critical Issues</th>
+                <th>Suggested Email Subject</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="batch-results-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LEAD CRM & OUTREACH STUDIO -->
+    <section class="view-panel" id="view-crm">
+      <div class="crm-layout">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">B2B Lead Pipeline</h2>
+              <p class="section-sub">Track prospects from initial audit to closed USD web design or SEO deals.</p>
+            </div>
+            <div class="report-actions">
+              <select id="crm-stage-filter" class="field-select" style="width: auto;" aria-label="Filter leads by stage">
+                <option value="">All Stages</option>
+                <option value="new">New</option>
+                <option value="audit_sent">Audit Sent</option>
+                <option value="replied">Replied</option>
+                <option value="proposal">Proposal</option>
+                <option value="won">Won</option>
+                <option value="lost">Lost</option>
+              </select>
+              <a href="/api/leads/export.csv" class="btn btn-secondary" id="btn-export-leads-csv">Export CSV</a>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Prospect</th>
+                  <th>Opp.</th>
+                  <th>Deal (USD)</th>
+                  <th>Stage</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="crm-leads-tbody">
+                <tr><td colspan="5" class="empty-state">No leads yet. Run a Batch Prospect Scan or save an Audit as a lead.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card pitch-box" id="crm-pitch-inspector">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Personalized Outreach Pitch</h2>
+              <p class="section-sub" id="pitch-selected-company">Select a lead on the left to inspect or copy their custom email.</p>
+            </div>
+          </div>
+
+          <div id="pitch-editor-wrap" style="display: none;">
+            <div class="filter-bar" id="pitch-channel-bar" style="margin-bottom: 12px;">
+              <button type="button" class="filter-chip is-active" data-channel="cold_email">Cold Email</button>
+              <button type="button" class="filter-chip" data-channel="followup_email">Day-3 Follow-Up</button>
+              <button type="button" class="filter-chip" data-channel="social_dm">WhatsApp / LinkedIn DM</button>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="pitch-contact-email">Prospect Email</label>
+                <input type="email" id="pitch-contact-email" class="field-input" placeholder="founder@company.com">
+              </div>
+              <div class="field">
+                <label for="pitch-deal-value">Deal Value (USD)</label>
+                <input type="number" id="pitch-deal-value" class="field-input" min="0" step="50">
+              </div>
+              <div class="field full" id="pitch-subject-field">
+                <label for="pitch-subject-input">Email Subject</label>
+                <input type="text" id="pitch-subject-input" class="field-input">
+              </div>
+              <div class="field full">
+                <label for="pitch-body-textarea" id="pitch-body-label">Email Body (Grounded in Real Audit Findings)</label>
+                <textarea id="pitch-body-textarea" class="field-textarea" style="min-height: 220px; font-family: var(--font-sans);"></textarea>
+              </div>
+            </div>
+
+            <div class="email-delivery-bar" id="pitch-email-controls">
+              <label class="checkbox-row email-pdf-toggle" id="pitch-pdf-toggle-wrap">
+                <input type="checkbox" id="pitch-attach-pdf" checked>
+                <span>Attach White-Label PDF Report</span>
+              </label>
+              <button type="button" class="sender-status-chip" id="pitch-sender-status" title="Configure SMTP or Resend email delivery">
+                <span class="sender-dot" aria-hidden="true"></span>
+                <span id="pitch-sender-status-text">Checking sender...</span>
+              </button>
+            </div>
+
+            <div class="email-sent-banner" id="pitch-send-history" style="display: none;"></div>
+
+            <div class="report-actions" id="pitch-action-buttons">
+              <button type="button" class="btn btn-primary" id="btn-send-lead-email">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Send Email</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-preview-lead-email">Preview Styled Email</button>
+              <button type="button" class="btn btn-secondary" id="btn-copy-pitch">Copy Message</button>
+              <button type="button" class="btn btn-ghost" id="btn-save-lead-changes">Save Updates</button>
+              <button type="button" class="btn btn-ghost" id="btn-regenerate-pitch">Regenerate</button>
+              <a class="btn btn-ghost" id="btn-lead-proposal-link" href="#" target="_blank" rel="noopener">3-Tier Proposal</a>
+              <a class="btn btn-ghost" id="btn-lead-pdf-link" href="#" target="_blank" rel="noopener">Prospect PDF</a>
+              <a class="btn btn-ghost" id="btn-lead-whatsapp-link" href="#" target="_blank" rel="noopener" style="display: none;">Open WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: AUTONOMOUS 24/7 OUTREACH AUTOPILOT -->
+    <section class="view-panel" id="view-autopilot">
+      <div class="card ap-hero-card" id="ap-hero-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">
+              24/7 Autonomous Outreach Autopilot
+              <span class="badge badge-neutral" id="ap-state-badge" style="margin-left: 8px;">PAUSED</span>
+            </h2>
+            <p class="section-sub" id="ap-status-line">
+              Automatically discovers weak websites across profitable industries, filters out firewall errors, emails prospects during their own local business hours, and sends Day-3 follow-ups.
+            </p>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn btn-primary" id="btn-ap-toggle">Activate Autopilot</button>
+          </div>
+        </div>
+
+        <div class="ap-stats-grid">
+          <div class="ap-stat-tile">
+            <span class="ap-stat-label">SENT TODAY (24H)</span>
+            <strong class="ap-stat-val" id="ap-stat-sent-today">0 / 12</strong>
+            <span class="ap-stat-sub" id="ap-stat-remaining">12 safe slots left</span>
+          </div>
+          <div class="ap-stat-tile">
+            <span class="ap-stat-label">QUALIFIED CRM QUEUE</span>
+            <strong class="ap-stat-val" id="ap-stat-queue">0</strong>
+            <span class="ap-stat-sub">HTTP 200 leads ready</span>
+          </div>
+          <div class="ap-stat-tile">
+            <span class="ap-stat-label">AUTO FOLLOW-UPS</span>
+            <strong class="ap-stat-val" id="ap-stat-followups">0</strong>
+            <span class="ap-stat-sub" id="ap-stat-followups-due">0 due today</span>
+          </div>
+          <div class="ap-stat-tile">
+            <span class="ap-stat-label">REPLIES DETECTED</span>
+            <strong class="ap-stat-val tone-good" id="ap-stat-replies">0</strong>
+            <span class="ap-stat-sub">Auto-halts follow-ups</span>
+          </div>
+        </div>
+
+        <div class="inline-note" id="ap-next-target-note" style="margin-bottom: 14px;"></div>
+
+        <div class="report-actions">
+          <button type="button" class="btn btn-primary" id="btn-ap-run-now">Run 1 Smart Cycle Now</button>
+          <button type="button" class="btn btn-secondary" id="btn-ap-dry-run">Preview Next Action (Dry Run)</button>
+          <button type="button" class="btn btn-ghost" id="btn-ap-check-replies">Check Gmail Replies</button>
+          <button type="button" class="btn btn-ghost" id="btn-ap-refresh">Refresh Status</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <div>
+            <h2 class="section-title">Live Global Timezone Radar <span class="badge badge-passed" id="ap-open-markets-badge" style="margin-left: 8px;">0 Open Now</span></h2>
+            <p class="section-sub">Autopilot only contacts each city during its own local business hours — so you can work from any timezone while pitching USA, UK, Canada, Europe, UAE, and Australia at peak inbox hours.</p>
+          </div>
+        </div>
+        <div class="ap-markets-grid" id="ap-markets-radar"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Autopilot Rules, Profitable Industries &amp; Markets</h2>
+            <p class="section-sub">Configure daily Gmail safety caps, score thresholds, target niches, and global rotation markets.</p>
+          </div>
+        </div>
+
+        <form id="autopilot-config-form" class="form-grid">
+          <div class="field">
+            <label for="ap-mode-select">Operation Mode</label>
+            <select id="ap-mode-select" class="field-select">
+              <option value="full_auto">Full Autopilot (Discover, Audit, Send Email + PDF &amp; Follow-Up)</option>
+              <option value="queue_only">Smart Queue Only (Discover &amp; Audit into CRM — Manual Send)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ap-daily-limit">Daily Safe Email Cap (per 24h)</label>
+            <input type="number" id="ap-daily-limit" class="field-input" min="1" max="200" value="12">
+          </div>
+          <div class="field">
+            <label for="ap-delay-min">Minutes Between Emails (Human Rhythm)</label>
+            <input type="number" id="ap-delay-min" class="field-input" min="1" max="120" value="6">
+          </div>
+          <div class="field">
+            <label for="ap-max-score">Max Site Health Score to Contact (0–100)</label>
+            <input type="number" id="ap-max-score" class="field-input" min="20" max="95" value="78">
+          </div>
+          <div class="field">
+            <label for="ap-start-hour">Local Business Start Hour (0–23)</label>
+            <input type="number" id="ap-start-hour" class="field-input" min="0" max="23" value="9">
+          </div>
+          <div class="field">
+            <label for="ap-end-hour">Local Business End Hour (1–24)</label>
+            <input type="number" id="ap-end-hour" class="field-input" min="1" max="24" value="17">
+          </div>
+          <div class="field">
+            <label for="ap-followup-days">Auto Follow-Up After (Days)</label>
+            <input type="number" id="ap-followup-days" class="field-input" min="1" max="14" value="3">
+          </div>
+          <div class="field">
+            <label for="ap-imap-host">Inbox Reply Detection Host (IMAP)</label>
+            <input type="text" id="ap-imap-host" class="field-input mono" value="imap.gmail.com">
+          </div>
+
+          <div class="field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="ap-respect-hours" checked>
+              Only contact prospects during their own city's local business hours (recommended)
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="ap-allow-weekends">
+              Allow sending on weekends (Saturday &amp; Sunday)
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="ap-auto-followup" checked>
+              Automatically send Day-3 Follow-Up if a prospect hasn't replied yet
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="ap-attach-pdf" checked>
+              Attach white-label Audit PDF report to first outreach email
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="ap-imap-enabled" checked>
+              Check Gmail IMAP inbox automatically to detect replies and halt follow-ups
+            </label>
+          </div>
+
+          <div class="field full">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <label style="margin:0;">Target High-Ticket Profitable Industries (<span id="ap-niche-count">10</span> selected)</label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="sample-chip" id="btn-ap-niches-top10">Top 10 High-ROI</button>
+                <button type="button" class="sample-chip" id="btn-ap-niches-all">Select All 30</button>
+              </div>
+            </div>
+            <div class="ap-chip-picker" id="ap-niches-picker"></div>
+          </div>
+
+          <div class="field full">
+            <label style="margin-bottom:6px;">Target Global Markets (<span id="ap-city-count">12</span> selected)</label>
+            <div class="ap-chip-picker" id="ap-cities-picker"></div>
+            <div class="email-test-row" style="margin-top: 10px;">
+              <input type="text" id="ap-add-city-input" class="field-input" placeholder="Add any custom city (e.g. Boston, MA or Zurich, CH)">
+              <button type="button" class="btn btn-secondary" id="btn-ap-add-city">Add Market</button>
+            </div>
+          </div>
+
+          <div class="field full">
+            <div>
+              <button type="submit" class="btn btn-primary" id="btn-save-ap-config">Save Autopilot Rules</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <div>
+            <h2 class="section-title">Live Autopilot Activity Feed</h2>
+            <p class="section-sub">Real-time record of every discovery batch, filtered firewall site, sent email, follow-up, and detected reply.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-ap-clear-events">Clear Feed</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Summary &amp; Details</th>
+                <th>Market / Industry</th>
+                <th>Time (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="ap-events-tbody">
+              <tr><td colspan="4" class="empty-state">No Autopilot activity yet. Click "Preview Next Action" or "Activate Autopilot" above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RETAINER WATCHLIST -->
+    <section class="view-panel" id="view-watchlist">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Client &amp; Competitor Watchlist</h2>
+            <p class="section-sub">Monitor client websites on monthly maintenance retainers ($49–$199/mo) and catch SEO or uptime regressions automatically.</p>
+          </div>
+        </div>
+
+        <form id="add-monitor-form" class="form-grid" style="margin-bottom: 18px;">
+          <div class="field">
+            <label for="monitor-label-input">Client / Site Name</label>
+            <input type="text" id="monitor-label-input" class="field-input" placeholder="e.g. Austin Dental Care" required>
+          </div>
+          <div class="field">
+            <label for="monitor-url-input">Website URL</label>
+            <input type="text" id="monitor-url-input" class="field-input" placeholder="https://example.com" required>
+          </div>
+          <div class="field">
+            <label for="monitor-type-select">Relationship</label>
+            <select id="monitor-type-select" class="field-select">
+              <option value="client">Paying Client (Counts toward MRR)</option>
+              <option value="competitor">Competitor Benchmark</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="monitor-mrr-input">Monthly Retainer (USD)</label>
+            <input type="number" id="monitor-mrr-input" class="field-input" value="99" min="0" step="1">
+          </div>
+          <div class="field full">
+            <div>
+              <button type="submit" class="btn btn-primary" id="btn-add-monitor">Add to Watchlist &amp; Run Baseline Audit</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Site</th>
+                <th>Type</th>
+                <th>Retainer</th>
+                <th>Health Score</th>
+                <th>Delta</th>
+                <th>Status / Alert</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="monitors-tbody">
+              <tr><td colspan="7" class="empty-state">No websites monitored yet. Add a client site above to track recurring MRR and regressions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: WHITE-LABEL BRANDING & MODULAR SAAS PLANS -->
+    <section class="view-panel" id="view-settings">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">White-Label Agency Branding</h2>
+            <p class="section-sub">Your studio identity appears on every exported PDF report, shareable client link, and cold outreach pitch.</p>
+          </div>
+        </div>
+
+        <form id="branding-form" class="form-grid">
+          <div class="field">
+            <label for="brand-agency-name">Studio / Agency Name</label>
+            <input type="text" id="brand-agency-name" class="field-input" required>
+          </div>
+          <div class="field">
+            <label for="brand-agency-tagline">Tagline</label>
+            <input type="text" id="brand-agency-tagline" class="field-input">
+          </div>
+          <div class="field">
+            <label for="brand-agency-email">Contact Email</label>
+            <input type="email" id="brand-agency-email" class="field-input">
+          </div>
+          <div class="field">
+            <label for="brand-agency-website">Agency Website</label>
+            <input type="url" id="brand-agency-website" class="field-input">
+          </div>
+          <div class="field">
+            <label for="brand-accent-color">Brand Accent Hex</label>
+            <input type="text" id="brand-accent-color" class="field-input mono" value="#0F766E">
+          </div>
+          <div class="field">
+            <label for="brand-offer-price">Default Redesign Sprint Price (USD)</label>
+            <input type="number" id="brand-offer-price" class="field-input" value="1200" min="100" step="50">
+          </div>
+          <div class="field full">
+            <div>
+              <button type="submit" class="btn btn-primary" id="btn-save-branding">Save White-Label Branding</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="email-delivery-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">
+              Multi-Sender Inbox Rotation Pool (Gmail / Brevo / Resend / SMTP)
+              <span class="badge badge-warning" id="email-settings-badge" style="margin-left: 8px;">Not Configured</span>
+            </h2>
+            <p class="section-sub">
+              Connect multiple Gmail App Passwords, Brevo API (300 free/day), Resend API, or custom domain SMTP accounts. Autopilot automatically rotates across all active inboxes, respects each account's daily cap, and routes all client replies to your single Unified Reply-To inbox.
+            </p>
+          </div>
+        </div>
+
+        <div class="inline-note" id="sender-pool-summary-bar" style="margin-bottom: 14px;">
+          Loading active sender pool...
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: 18px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sender Inbox &amp; From</th>
+                <th>Provider</th>
+                <th>Unified Reply-To</th>
+                <th>Sent Today</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sender-pool-tbody">
+              <tr><td colspan="6" class="empty-state">No sender accounts added yet. Add your first Gmail or Brevo account below.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="gateway-status-box" style="margin-top: 8px; margin-bottom: 18px;">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h3 class="section-title" style="font-size: 1rem;">Add Sender Account to Rotation Pool</h3>
+              <p class="section-sub">Each Gmail account safely adds +12 to +20 daily emails. Point Reply-To to your main inbox so every prospect reply lands in one place.</p>
+            </div>
+          </div>
+
+          <div class="city-chips" style="margin-bottom: 14px;" id="pool-preset-chips">
+            <span class="chips-label">Quick Presets:</span>
+            <button type="button" class="sample-chip" data-pool-preset="gmail">+ Gmail (SSL 465)</button>
+            <button type="button" class="sample-chip" data-pool-preset="brevo">+ Brevo API (300/day Free)</button>
+            <button type="button" class="sample-chip" data-pool-preset="resend">+ Resend API (100/day Free)</button>
+            <button type="button" class="sample-chip" data-pool-preset="zoho">+ Zoho Mail (SSL 465)</button>
+            <button type="button" class="sample-chip" data-pool-preset="outlook">+ Outlook / 365</button>
+          </div>
+
+          <form id="add-sender-form" class="form-grid">
+            <div class="field">
+              <label for="pool-sender-label">Account Label</label>
+              <input type="text" id="pool-sender-label" class="field-input" placeholder="e.g. Gmail #2 — Web Design">
+            </div>
+            <div class="field">
+              <label for="pool-sender-provider">Provider</label>
+              <select id="pool-sender-provider" class="field-select">
+                <option value="smtp">Gmail / Zoho / Custom SMTP</option>
+                <option value="brevo">Brevo HTTP API (300 free/day · Port 443)</option>
+                <option value="resend">Resend HTTP API (100 free/day · Port 443)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pool-sender-from-email">Sender Email (From)</label>
+              <input type="email" id="pool-sender-from-email" class="field-input" placeholder="your-gmail-2@gmail.com" required>
+            </div>
+            <div class="field">
+              <label for="pool-sender-reply-to">Reply-To Email (Optional)</label>
+              <input type="email" id="pool-sender-reply-to" class="field-input" placeholder="Leave blank to match Sender Email (best for Gmail Inbox)">
+            </div>
+            <div class="field">
+              <label for="pool-sender-from-name">Sender Display Name</label>
+              <input type="text" id="pool-sender-from-name" class="field-input" value="AuditForge Studio">
+            </div>
+            <div class="field">
+              <label for="pool-sender-daily-limit">Daily Safe Cap (24h)</label>
+              <input type="number" id="pool-sender-daily-limit" class="field-input" value="12" min="1" max="300">
+            </div>
+
+            <div class="field pool-smtp-only">
+              <label for="pool-sender-smtp-host">SMTP Host</label>
+              <input type="text" id="pool-sender-smtp-host" class="field-input mono" value="smtp.gmail.com">
+            </div>
+            <div class="field pool-smtp-only">
+              <label for="pool-sender-smtp-port">SMTP Port</label>
+              <input type="number" id="pool-sender-smtp-port" class="field-input mono" value="465" min="1" max="65535">
+            </div>
+            <div class="field full pool-smtp-only">
+              <label for="pool-sender-smtp-pass">SMTP Password / 16-Character Gmail App Password</label>
+              <input type="password" id="pool-sender-smtp-pass" class="field-input" placeholder="Paste 16-char Google App Password (spaces are cleaned automatically)" autocomplete="new-password">
+            </div>
+
+            <div class="field full pool-api-only" style="display: none;">
+              <label for="pool-sender-api-key" id="pool-api-key-label">Brevo / Resend API Key</label>
+              <input type="password" id="pool-sender-api-key" class="field-input mono" placeholder="Paste your API key" autocomplete="new-password">
+            </div>
+
+            <div class="field full">
+              <div class="report-actions">
+                <button type="submit" class="btn btn-primary" id="btn-add-pool-sender">+ Add Sender to Rotation Pool</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <details class="legacy-email-details" style="margin-bottom: 14px;">
+          <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--ink-secondary); padding:6px 0;">
+            Advanced: Edit Legacy Primary SMTP / Resend Fallback Settings
+          </summary>
+          <div style="margin-top: 12px;">
+            <div class="city-chips" style="margin-bottom: 14px;" id="email-preset-chips">
+              <span class="chips-label">Quick Setup Presets:</span>
+              <button type="button" class="sample-chip" data-mail-preset="gmail">Gmail (App Password)</button>
+              <button type="button" class="sample-chip" data-mail-preset="zoho">Zoho Mail</button>
+              <button type="button" class="sample-chip" data-mail-preset="brevo">Brevo SMTP</button>
+              <button type="button" class="sample-chip" data-mail-preset="outlook">Outlook / Office 365</button>
+              <button type="button" class="sample-chip" data-mail-preset="resend">Resend API (Cloud)</button>
+            </div>
+
+            <form id="email-settings-form" class="form-grid">
+              <div class="field">
+                <label for="email-provider-select">Delivery Provider</label>
+                <select id="email-provider-select" class="field-select">
+                  <option value="smtp">SMTP Server (Gmail, Zoho, Brevo, Custom Domain)</option>
+                  <option value="resend">Resend HTTP API (Best for Cloud Hosting)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="email-from-name">Sender Name</label>
+                <input type="text" id="email-from-name" class="field-input" placeholder="AuditForge Studio">
+              </div>
+              <div class="field">
+                <label for="email-from-email">Sender Email (From)</label>
+                <input type="email" id="email-from-email" class="field-input" placeholder="hello@yourdomain.com">
+              </div>
+              <div class="field">
+                <label for="email-reply-to">Reply-To Email (Optional)</label>
+                <input type="email" id="email-reply-to" class="field-input" placeholder="founder@yourdomain.com">
+              </div>
+
+              <div class="field email-smtp-only">
+                <label for="email-smtp-host">SMTP Host</label>
+                <input type="text" id="email-smtp-host" class="field-input mono" placeholder="smtp.gmail.com">
+              </div>
+              <div class="field email-smtp-only">
+                <label for="email-smtp-port">SMTP Port</label>
+                <input type="number" id="email-smtp-port" class="field-input mono" value="465" min="1" max="65535">
+              </div>
+              <div class="field email-smtp-only">
+                <label for="email-smtp-username">SMTP Username / Email</label>
+                <input type="text" id="email-smtp-username" class="field-input" placeholder="you@gmail.com">
+              </div>
+              <div class="field email-smtp-only">
+                <label for="email-smtp-password">SMTP Password / App Password</label>
+                <input type="password" id="email-smtp-password" class="field-input" placeholder="Enter password or 16-char Gmail App Password" autocomplete="new-password">
+              </div>
+
+              <div class="field full email-resend-only" style="display: none;">
+                <label for="email-resend-key">Resend API Key</label>
+                <input type="password" id="email-resend-key" class="field-input mono" placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="new-password">
+              </div>
+
+              <div class="field full">
+                <label class="checkbox-row email-smtp-only">
+                  <input type="checkbox" id="email-smtp-tls" checked>
+                  Use STARTTLS / SSL encryption (recommended for port 587 and 465)
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="email-attach-pdf-default" checked>
+                  Attach white-label Audit PDF report by default when emailing leads
+                </label>
+              </div>
+
+              <div class="field full">
+                <div class="report-actions">
+                  <button type="submit" class="btn btn-primary" id="btn-save-email-settings">Save Primary Settings</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </details>
+
+        <div class="gateway-status-box" style="margin-top: 18px;">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h3 class="section-title" style="font-size: 1rem;">Verify Inbox Delivery</h3>
+              <p class="section-sub">Send yourself a live styled AuditForge email to confirm delivery and inspect the design inside your inbox.</p>
+            </div>
+          </div>
+          <form id="email-test-form" class="email-test-row">
+            <input type="email" id="email-test-to" class="field-input" placeholder="your-email@gmail.com" required>
+            <button type="submit" class="btn btn-secondary" id="btn-send-test-email">Send Test Email</button>
+          </form>
+        </div>
+
+        <div class="gateway-status-box" style="margin-top: 18px;">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h3 class="section-title" style="font-size: 1rem;">Recent Sent Emails</h3>
+              <p class="section-sub">Delivery history of outreach and verification emails dispatched from this workspace.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Recipient</th>
+                  <th>Company</th>
+                  <th>Subject</th>
+                  <th>PDF</th>
+                  <th>Provider</th>
+                  <th>Status</th>
+                  <th>Sent</th>
+                </tr>
+              </thead>
+              <tbody id="email-logs-tbody">
+                <tr><td colspan="7" class="empty-state">No emails dispatched yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Embeddable Inbound Lead-Capture Widget</h2>
+            <p class="section-sub">
+              Paste this white-label audit widget onto your agency website to turn visitors into warm B2B leads 24/7 — every submission runs an instant audit and saves their email + report directly in your Lead CRM.
+            </p>
+          </div>
+          <a href="/widget" target="_blank" rel="noopener" class="btn btn-secondary">Preview Live Widget &rarr;</a>
+        </div>
+        <div class="field full" style="margin-bottom: 12px;">
+          <label for="widget-embed-code">Copy &amp; Paste HTML Embed Code</label>
+          <textarea id="widget-embed-code" class="field-textarea" readonly style="min-height: 78px;"></textarea>
+        </div>
+        <div class="report-actions">
+          <button type="button" class="btn btn-primary" id="btn-copy-widget-embed">Copy Widget Embed Code</button>
+          <a href="/widget" target="_blank" rel="noopener" class="btn btn-ghost">Open Standalone Widget Page</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">SaaS Subscription Plans &amp; Modular Payment Gateway</h2>
+            <p class="section-sub">
+              Payment integration is decoupled via <code>BillingProvider</code> adapters. Test plans immediately in Sandbox mode and connect Stripe, Lemon Squeezy, Paddle, or USDT/Crypto via <code>.env</code> when launching.
+            </p>
+          </div>
+          <select id="billing-provider-select" class="field-select" style="width: auto;" aria-label="Select payment provider">
+            <option value="mock">Sandbox / Local Mock</option>
+            <option value="lemonsqueezy">Lemon Squeezy (Merchant of Record)</option>
+            <option value="stripe">Stripe Checkout</option>
+            <option value="paddle">Paddle Billing</option>
+            <option value="crypto">USDT / Crypto Gateway</option>
+          </select>
+        </div>
+
+        <div class="plans-grid" id="plans-grid"></div>
+
+        <div class="gateway-status-box" id="gateway-status-box">
+          <div class="section-head" style="margin-bottom: 12px;">
+            <div>
+              <h3 class="section-title" style="font-size: 1rem;">Live USD Gateway Readiness &amp; Webhook Endpoints</h3>
+              <p class="section-sub">Set your gateway keys in <code>.env</code> and paste the webhook URL below into your provider dashboard for automatic plan upgrades.</p>
+            </div>
+          </div>
+          <div class="gateway-grid" id="gateway-readiness-grid"></div>
+        </div>
+
+        <div class="gateway-status-box" style="margin-top: 18px;">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <h3 class="section-title" style="font-size: 1rem;">Recent Billing Transactions</h3>
+              <p class="section-sub">Every checkout session and verified webhook payment recorded in the database.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Plan</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="billing-transactions-tbody">
+                <tr><td colspan="6" class="empty-state">No transactions recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="workspace-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="/app" class="brand footer-brand">
+            <img src="/static/img/logo-mark.svg?v=1.3.0" alt="AuditForge" class="brand-logo" width="32" height="32">
+            <span class="brand-name" id="footer-brand-name">Audit<span class="brand-accent">Forge</span></span>
+          </a>
+          <p class="footer-desc" id="footer-brand-tagline">
+            Technical website audits, automated B2B prospect discovery, white-label PDF reports, and recurring client retainers in one workspace.
+          </p>
+          <a href="/api/health" target="_blank" rel="noopener" class="footer-status-pill" id="footer-health-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>All Systems Operational</span>
+            <span class="footer-version">v1.1.0</span>
+          </a>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Workspace</h3>
+          <ul class="footer-list">
+            <li><button type="button" class="footer-nav-btn" data-footer-view="audit">Instant Audit</button></li>
+            <li><button type="button" class="footer-nav-btn" data-footer-view="prospects">Prospect Finder</button></li>
+            <li><button type="button" class="footer-nav-btn" data-footer-view="batch">Batch Scanner</button></li>
+            <li><button type="button" class="footer-nav-btn" data-footer-view="crm">Lead CRM &amp; Outreach</button></li>
+            <li><button type="button" class="footer-nav-btn" data-footer-view="autopilot">24/7 Autopilot</button></li>
+            <li><button type="button" class="footer-nav-btn" data-footer-view="watchlist">Retainer Watchlist</button></li>
+            <li><button type="button" class="footer-nav-btn" data-footer-view="settings">White-Label &amp; Plans</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Platform &amp; Tools</h3>
+          <ul class="footer-list">
+            <li><a href="/launch">English Sales Page</a></li>
+            <li><a href="/launch#video-tour">Video Walkthrough</a></li>
+            <li><a href="/api/leads/export.csv">Export Leads CSV</a></li>
+            <li><a href="/docs" target="_blank" rel="noopener">OpenAPI Docs</a></li>
+            <li><a href="/api/export/zip">Download Source ZIP</a></li>
+            <li><a href="/api/health" target="_blank" rel="noopener">System Health API</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-heading">Legal &amp; Support</h3>
+          <ul class="footer-list">
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/terms#billing">Billing &amp; Refunds</a></li>
+            <li><a href="mailto:hello@auditforge.io" id="footer-agency-email">hello@auditforge.io</a></li>
+            <li><a href="https://auditforge.io" target="_blank" rel="noopener" id="footer-agency-website">auditforge.io</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-copy">
+          &copy; 2026 <strong id="footer-copy-brand">AuditForge Studio</strong>. Built for high-ticket web agencies &amp; technical consultants.
+        </div>
+        <div class="footer-gateways" aria-label="Supported payment gateways">
+          <span class="gateway-pill">Lemon Squeezy</span>
+          <span class="gateway-pill">Stripe</span>
+          <span class="gateway-pill">Paddle</span>
+          <span class="gateway-pill">USDT / Crypto</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Styled HTML Email Preview Modal -->
+  <div class="email-modal-backdrop" id="email-preview-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+    <div class="email-modal-dialog">
+      <div class="email-modal-head">
+        <div>
+          <h3 class="email-modal-title" id="email-modal-title">Styled HTML Email Preview</h3>
+          <p class="email-modal-sub">Exact executive layout your prospect receives in Gmail, Apple Mail, and Outlook.</p>
+        </div>
+        <div class="email-modal-tools">
+          <div class="viewport-switch" id="email-preview-viewport">
+            <button type="button" class="filter-chip is-active" data-vp="desktop">Desktop</button>
+            <button type="button" class="filter-chip" data-vp="mobile">Mobile</button>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-close-email-modal" aria-label="Close preview">&times;</button>
+        </div>
+      </div>
+
+      <div class="email-modal-envelope">
+        <div class="env-row"><span class="env-key">From</span><span class="env-val" id="preview-env-from">—</span></div>
+        <div class="env-row"><span class="env-key">To</span><span class="env-val mono" id="preview-env-to">—</span></div>
+        <div class="env-row"><span class="env-key">Subject</span><strong class="env-val" id="preview-env-subject">—</strong></div>
+        <div class="env-row" id="preview-env-pdf-row" style="display: none;">
+          <span class="env-key">Attachment</span>
+          <span class="badge badge-passed mono" id="preview-env-pdf-name" style="text-transform: none;">audit.pdf</span>
+        </div>
+      </div>
+
+      <div class="email-modal-stage" id="email-preview-stage">
+        <iframe id="email-preview-iframe" class="email-preview-iframe" title="White-Label HTML Email Preview" sandbox="allow-same-origin"></iframe>
+      </div>
+
+      <div class="email-modal-foot">
+        <div class="email-modal-note" id="preview-sender-hint"></div>
+        <div class="report-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-email-modal">Close</button>
+          <button type="button" class="btn btn-primary" id="btn-modal-send-email">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            <span>Send Email Now</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/app.js?v=1.3.3"></script>
+</body>
+</html>

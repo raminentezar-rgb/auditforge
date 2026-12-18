@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="fv-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090E1A"/>
+      <stop offset="50%" stop-color="#0F1C2E"/>
+      <stop offset="100%" stop-color="#0E343E"/>
+    </linearGradient>
+    <linearGradient id="fv-top" x1="28" y1="18" x2="52" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#5EEAD4"/>
+    </linearGradient>
+    <linearGradient id="fv-mid" x1="26" y1="33" x2="46" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#fv-bg)"/>
+  <polygon points="12.5,49.5 28.3,14 37.3,14 21.5,49.5" fill="#FFFFFF"/>
+  <polygon points="31.5,14 52,14 48.3,22.2 27.8,22.2" fill="url(#fv-top)"/>
+  <polygon points="29.5,29.6 46.5,29.6 42.9,37.6 25.9,37.6" fill="url(#fv-mid)"/>
+  <polygon points="36,41.2 44.8,41.2 48.5,49.5 39.7,49.5" fill="#E2E8F0"/>
+</svg>

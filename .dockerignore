@@ -1,0 +1,15 @@
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.git
+.env
+*.db
+*.sqlite
+*.log
+AuditForge_*.mp4
+AuditForge_*.pdf
+AuditForge_*.srt
+AuditForge_*.png
+start_auditforge.bat

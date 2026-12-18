@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" width="260" height="56" role="img" aria-label="AuditForge">
+  <defs>
+    <linearGradient id="wmd-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090E1A"/>
+      <stop offset="50%" stop-color="#0F1C2E"/>
+      <stop offset="100%" stop-color="#0E343E"/>
+    </linearGradient>
+    <radialGradient id="wmd-glow" cx="82%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wmd-top" x1="28" y1="18" x2="52" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#5EEAD4"/>
+    </linearGradient>
+    <linearGradient id="wmd-mid" x1="26" y1="33" x2="46" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(2, 4) scale(0.75)">
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#wmd-bg)"/>
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#wmd-glow)"/>
+    <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1.4"/>
+    <polygon points="13,49 28.5,14.5 37.2,14.5 21.7,49" fill="#FFFFFF"/>
+    <polygon points="31.8,14.5 51.5,14.5 48,22.3 28.3,22.3" fill="url(#wmd-top)"/>
+    <polygon points="29.8,29.8 46.2,29.8 42.7,37.4 26.3,37.4" fill="url(#wmd-mid)"/>
+    <polygon points="36.2,41.2 44.6,41.2 48.1,49 39.7,49" fill="#E2E8F0"/>
+  </g>
+
+  <text x="62" y="36.5" font-family="'Plus Jakarta Sans', 'Segoe UI', -apple-system, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.8">
+    <tspan fill="#FFFFFF">Audit</tspan><tspan fill="#5EEAD4">Forge</tspan>
+  </text>
+</svg>

@@ -1,0 +1,39 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & Environment Variables (keep .env.example!)
+.env
+.env.*
+!.env.example
+
+# Local SQLite Databases & Live Credentials/CRM Data
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local-only Personal Guides & YouTube Upload Duplicates
+FIRST_CLIENT_PLAYBOOK_FA.md
+AuditForge_User_Guide_FA.pdf
+AuditForge_YouTube_Tutorial_1080p.mp4
+AuditForge_YouTube_Tutorial_FA_1080p.mp4
+AuditForge_YouTube_Subtitles_EN.srt
+AuditForge_YouTube_Subtitles_FA.srt
+AuditForge_YouTube_Thumbnail.png
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
