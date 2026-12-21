@@ -183,9 +183,14 @@ GLOBAL_MARKET_PRESETS: list[dict[str, str]] = [
     {"city": "Paris, FR", "region": "Europe Central", "tz": "Europe/Paris"},
     {"city": "Milan, IT", "region": "Europe Central", "tz": "Europe/Rome"},
     {"city": "Dubai, UAE", "region": "Middle East", "tz": "Asia/Dubai"},
+    {"city": "Abu Dhabi, UAE", "region": "Middle East", "tz": "Asia/Dubai"},
+    {"city": "Doha, QA", "region": "Middle East", "tz": "Asia/Qatar"},
+    {"city": "Riyadh, SA", "region": "Middle East", "tz": "Asia/Riyadh"},
+    {"city": "Singapore, SG", "region": "Asia-Pacific", "tz": "Asia/Singapore"},
     {"city": "Sydney, AU", "region": "Australia", "tz": "Australia/Sydney"},
     {"city": "Melbourne, AU", "region": "Australia", "tz": "Australia/Melbourne"},
     {"city": "Antalya, TR", "region": "Turkey", "tz": "Europe/Istanbul"},
+    {"city": "Istanbul, TR", "region": "Turkey", "tz": "Europe/Istanbul"},
 ]
 
 _CITY_TZ_MAP: dict[str, str] = {m["city"].lower(): m["tz"] for m in GLOBAL_MARKET_PRESETS}
@@ -203,7 +208,10 @@ _FALLBACK_UTC_OFFSETS: dict[str, int] = {
     "Europe/Paris": 1,
     "Europe/Rome": 1,
     "Europe/Istanbul": 3,
+    "Asia/Qatar": 3,
+    "Asia/Riyadh": 3,
     "Asia/Dubai": 4,
+    "Asia/Singapore": 8,
     "Australia/Sydney": 11,
     "Australia/Melbourne": 11,
 }
@@ -320,6 +328,12 @@ def resolve_city_timezone(city: str) -> str:
         "australia": "Australia/Sydney",
         "uae": "Asia/Dubai",
         "ae": "Asia/Dubai",
+        "qa": "Asia/Qatar",
+        "qatar": "Asia/Qatar",
+        "sa": "Asia/Riyadh",
+        "saudi arabia": "Asia/Riyadh",
+        "sg": "Asia/Singapore",
+        "singapore": "Asia/Singapore",
         "tr": "Europe/Istanbul",
         "turkey": "Europe/Istanbul",
         "de": "Europe/Berlin",
@@ -397,6 +411,12 @@ def infer_lead_city(lead: Lead) -> str:
         return "Sydney, AU"
     if host.endswith(".ae"):
         return "Dubai, UAE"
+    if host.endswith(".qa"):
+        return "Doha, QA"
+    if host.endswith(".sa"):
+        return "Riyadh, SA"
+    if host.endswith(".sg"):
+        return "Singapore, SG"
     if host.endswith(".ie"):
         return "Dublin, IE"
     if host.endswith(".de") or host.endswith(".at") or host.endswith(".ch"):
@@ -406,7 +426,7 @@ def infer_lead_city(lead: Lead) -> str:
     if host.endswith(".it"):
         return "Milan, IT"
     if host.endswith(".tr"):
-        return "Antalya, TR"
+        return "Istanbul, TR"
     return "Austin, TX"
 
 
@@ -876,6 +896,11 @@ def _find_due_followup_lead(
         return None
     ref = _as_utc(now_utc) or _utcnow()
     threshold = ref - timedelta(days=max(1, int(cfg.followup_after_days or 3)))
+    allowed_cities = {
+        c.strip().lower()
+        for c in parse_json_list(cfg.target_cities_json, DEFAULT_TARGET_CITIES)
+        if c and c.strip()
+    }
 
     candidates = db.scalars(
         select(Lead)
@@ -898,6 +923,8 @@ def _find_due_followup_lead(
             continue
 
         city = infer_lead_city(ld)
+        if allowed_cities and city.strip().lower() not in allowed_cities:
+            continue
         if cfg.respect_business_hours and not ignore_business_hours:
             win = evaluate_city_window(
                 city,
@@ -923,6 +950,7 @@ def _find_ready_new_lead(
     """Find a qualified HTTP 200 'new' lead in CRM that has never been emailed yet."""
     ref = _as_utc(now_utc) or _utcnow()
     cities = parse_json_list(cfg.target_cities_json, DEFAULT_TARGET_CITIES)
+    allowed_cities = {c.strip().lower() for c in cities if c and c.strip()}
     per_city_cap = compute_per_city_daily_cap(cfg, cities)
     counts = city_counts or {}
 
@@ -955,6 +983,8 @@ def _find_ready_new_lead(
             continue
 
         city = infer_lead_city(ld)
+        if allowed_cities and city.strip().lower() not in allowed_cities:
+            continue
         if counts.get(city.strip().lower(), 0) >= per_city_cap:
             continue
         if cfg.respect_business_hours and not ignore_business_hours:
