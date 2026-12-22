@@ -750,6 +750,24 @@ def test_autopilot_timezone_sending_followup_and_imap_replies(monkeypatch) -> No
     assert ap_svc._email_belongs_to_business("owner@gmail.com", "www.clinic.co.uk") is True
     assert ap_svc._email_belongs_to_business("random@unrelated-store.com", "www.clinic.co.uk") is False
 
+    # Verify %20 mailto decoding, parked-domain detection, gov/chain filtering, and bogus localhost MX rejection
+    from app.services.mailer import _extract_valid_mx_hosts, is_valid_email
+    from app.services.prospect_finder import _extract_valid_emails, is_non_target_domain
+
+    assert is_valid_email("%20info@erolcansiz.com") is False
+    assert ap_svc.is_safe_outreach_email("%20info@erolcansiz.com") is False
+    assert _extract_valid_emails("mailto:%20info@erolcansiz.com", "erolcansiz.com") == ["info@erolcansiz.com"]
+    assert is_non_target_domain("phcc.gov.qa") is True
+    assert is_non_target_domain("antalyaadsm.saglik.gov.tr") is True
+    assert is_non_target_domain("all.accor.com") is True
+    assert is_non_target_domain("sedo.com") is True
+    assert is_non_target_domain("theskinart.qa") is False
+    assert ap_svc.is_safe_outreach_email("info@phcc.gov.qa") is False
+    assert ap_svc._is_parked_or_non_target_site("https://sedo.com/search/details/?domain=rga.ae&utm_medium=Parking") is True
+    assert _extract_valid_mx_hosts([{"type": 15, "data": "10 localhost."}, {"type": 15, "data": "0 ."}]) == []
+    assert _extract_valid_mx_hosts([{"type": 15, "data": "10 mail.sedoparking.com."}]) == []
+    assert _extract_valid_mx_hosts([{"type": 15, "data": "10 aspmx.l.google.com."}]) == ["aspmx.l.google.com"]
+
     # Avoid real outbound DNS queries during unit test
     monkeypatch.setattr(ap_svc, "verify_email_domain_mx", lambda _em: (True, "mock_ok"))
 

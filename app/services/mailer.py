@@ -23,16 +23,66 @@ from app.config import settings
 from app.models import EmailSettings, SenderAccount, SenderDispatch, WorkspaceSettings
 
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _MX_CACHE: dict[str, tuple[bool, float]] = {}
 
+_BOGUS_MX_HOSTS = {
+    "",
+    ".",
+    "localhost",
+    "localhost.localdomain",
+    "127.0.0.1",
+    "0.0.0.0",
+    "::1",
+    "null",
+    "invalid",
+    "example.com",
+}
+_PARKING_MX_SUFFIXES = (
+    "sedoparking.com",
+    "bodis.com",
+    "parkingcrew.net",
+    "parklogic.com",
+    "above.com",
+    "dan.com",
+    "hugedomains.com",
+    ".local",
+    ".localhost",
+    ".invalid",
+    ".internal",
+)
+
+
+def _extract_valid_mx_hosts(answers: list[dict[str, Any]]) -> list[str]:
+    """Parse DNS MX answers, returning real non-null, non-localhost, non-parking MX exchange hosts."""
+    parsed: list[tuple[int, str]] = []
+    for a in answers:
+        if int(a.get("type", 0)) != 15:
+            continue
+        raw = str(a.get("data", "")).strip()
+        if not raw or raw == "0 .":
+            continue
+        parts = raw.split()
+        try:
+            prio = int(parts[0]) if len(parts) >= 2 else 10
+        except ValueError:
+            prio = 10
+        exchange = parts[-1].rstrip(".").lower()
+        if exchange in _BOGUS_MX_HOSTS or "." not in exchange:
+            continue
+        if any(exchange == s or exchange.endswith("." + s.lstrip(".")) or exchange.endswith(s) for s in _PARKING_MX_SUFFIXES):
+            continue
+        parsed.append((prio, exchange))
+    parsed.sort(key=lambda item: item[0])
+    return [host for _, host in parsed]
+
 
 def verify_email_domain_mx(email_addr: str) -> tuple[bool, str]:
-    """Verify recipient domain has valid MX mail records via Cloudflare DNS-over-HTTPS (port 443).
+    """Verify recipient domain has valid, resolvable MX mail records via Cloudflare DNS-over-HTTPS (port 443).
 
-    Returns (is_deliverable, reason). Fails open (True) only on transient network errors so offline
-    tests or brief DNS blips never falsely drop valid leads.
+    Rejects domains with missing MX, RFC 7505 Null MX ('0 .'), bogus localhost/parking MX targets,
+    or unresolvable MX exchange hostnames. Fails open (True) only on transient network errors.
     """
     em = (email_addr or "").strip().lower()
     if not is_valid_email(em):
@@ -47,7 +97,7 @@ def verify_email_domain_mx(email_addr: str) -> tuple[bool, str]:
         return cached[0], "cached"
 
     try:
-        with httpx.Client(timeout=4.0) as client:
+        with httpx.Client(timeout=4.5) as client:
             resp = client.get(
                 "https://cloudflare-dns.com/dns-query",
                 params={"name": domain, "type": "MX"},
@@ -58,12 +108,34 @@ def verify_email_domain_mx(email_addr: str) -> tuple[bool, str]:
             data = resp.json()
             status = int(data.get("Status", 0))
             answers = data.get("Answer") or []
-            has_mx = (status == 0) and any(
-                int(a.get("type", 0)) == 15 and str(a.get("data", "")).strip() not in ("", "0 .")
-                for a in answers
-            )
-            _MX_CACHE[domain] = (has_mx, now_ts)
-            return has_mx, ("mx_ok" if has_mx else "no_mx_record")
+            if status != 0:
+                _MX_CACHE[domain] = (False, now_ts)
+                return False, "dns_nxdomain"
+
+            mx_hosts = _extract_valid_mx_hosts(answers)
+            if not mx_hosts:
+                _MX_CACHE[domain] = (False, now_ts)
+                return False, "no_valid_mx_record"
+
+            # Verify primary MX exchange host actually resolves (catches dead / parked / bogus MX targets)
+            mx_resolved = False
+            for mx_host in mx_hosts[:2]:
+                a_resp = client.get(
+                    "https://cloudflare-dns.com/dns-query",
+                    params={"name": mx_host, "type": "A"},
+                    headers={"Accept": "application/dns-json"},
+                )
+                if a_resp.status_code != 200:
+                    mx_resolved = True
+                    break
+                a_data = a_resp.json()
+                a_ans = a_data.get("Answer") or []
+                if int(a_data.get("Status", 0)) == 0 and any(int(x.get("type", 0)) in (1, 5, 28) for x in a_ans):
+                    mx_resolved = True
+                    break
+
+            _MX_CACHE[domain] = (mx_resolved, now_ts)
+            return mx_resolved, ("mx_ok" if mx_resolved else "mx_host_unresolvable")
     except Exception:
         return True, "dns_timeout_fallback"
 EMAIL_LOGO_CID = "auditforge-logo"

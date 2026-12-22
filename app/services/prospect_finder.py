@@ -13,7 +13,7 @@ import asyncio
 import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -41,10 +41,48 @@ EXCLUDED_DOMAINS = {
     "linktr.ee",
     "apple.com",
     "pinterest.com",
+    "booking.com",
+    "expedia.com",
+    "airbnb.com",
     "nhs.uk",
     "gov.uk",
     "usa.gov",
+    # Domain parking / for-sale landers
+    "sedo.com",
+    "sedoparking.com",
+    "dan.com",
+    "afternic.com",
+    "hugedomains.com",
+    "bodis.com",
+    "parkingcrew.net",
+    "parklogic.com",
+    "sav.com",
+    "buydomains.com",
+    "godaddy.com",
+    # Global mega-chains (not SMB website redesign buyers)
+    "accor.com",
+    "marriott.com",
+    "hilton.com",
+    "ihg.com",
+    "hyatt.com",
+    "wyndhamhotels.com",
+    "radissonhotels.com",
+    "fourseasons.com",
+    "starbucks.com",
+    "mcdonalds.com",
+    "kfc.com",
 }
+
+_NON_TARGET_TLD_MARKERS = (
+    ".gov",
+    ".edu",
+    ".mil",
+    ".gob",
+    ".gouv",
+    ".bel.tr",
+    ".pol.tr",
+    ".k12",
+)
 
 JUNK_EMAIL_DOMAINS = {
     "example.com",
@@ -62,10 +100,33 @@ JUNK_EMAIL_DOMAINS = {
     "gstatic.com",
     "cloudflare.com",
     "googletagmanager.com",
+    "sedo.com",
+    "sedoparking.com",
+    "accor.com",
+    "marriott.com",
+    "hilton.com",
+    "ihg.com",
+    "hyatt.com",
 }
 
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,12}")
+EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._+\-])([A-Za-z0-9][A-Za-z0-9._+\-]{0,63}@[A-Za-z0-9.\-]+\.[A-Za-z]{2,12})")
 PHONE_RE = re.compile(r"(?:\+?\d[\d\s().\-]{7,18}\d)")
+
+
+def is_non_target_domain(host: str) -> bool:
+    """Reject social platforms, domain parking pages, government/edu sites, and global mega-chains."""
+    bare = (host or "").strip().lower().removeprefix("www.")
+    if not bare or "." not in bare:
+        return True
+    for blocked in EXCLUDED_DOMAINS:
+        if bare == blocked or bare.endswith("." + blocked):
+            return True
+    parts = bare.split(".")
+    if any(p in ("gov", "edu", "mil", "gob", "gouv") for p in parts[1:]):
+        return True
+    if any(bare.endswith(m) or (m + ".") in bare for m in _NON_TARGET_TLD_MARKERS):
+        return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -589,9 +650,8 @@ def _clean_website_url(raw: str) -> tuple[str, str] | None:
     if not host or "." not in host:
         return None
     bare = host.removeprefix("www.")
-    for blocked in EXCLUDED_DOMAINS:
-        if bare == blocked or bare.endswith("." + blocked):
-            return None
+    if is_non_target_domain(bare):
+        return None
     clean_url = f"{parsed.scheme}://{host}{parsed.path if parsed.path not in ('', '/') else ''}"
     return clean_url, bare
 
@@ -617,20 +677,26 @@ def _resolve_niche_preset(niche_input: str) -> NichePreset:
 
 
 def _extract_valid_emails(text: str, domain: str = "") -> list[str]:
-    """Extract clean business emails from HTML text / mailto links."""
-    found = EMAIL_RE.findall(text or "")
+    """Extract clean business emails from HTML text / mailto links (decodes %20 and rejects junk/gov)."""
+    # Decode URL-encoded mailto prefixes like '%20info@company.com' before regex matching
+    decoded = re.sub(r"%20", " ", unquote(text or ""), flags=re.I)
+    found = EMAIL_RE.findall(decoded)
     cleaned: list[str] = []
     seen: set[str] = set()
     for raw in found:
         email = raw.strip().strip(".,;:!?()[]{}<>\"'").lower()
-        if email in seen or len(email) > 120:
+        if not email or "%" in email or email in seen or len(email) > 120:
             continue
         if any(email.endswith(ext) for ext in (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".css", ".js")):
             continue
         local, _, host = email.partition("@")
         if not local or not host or "." not in host:
             continue
+        if not local[0].isalnum():
+            continue
         if host in JUNK_EMAIL_DOMAINS or any(host.endswith("." + j) for j in JUNK_EMAIL_DOMAINS):
+            continue
+        if is_non_target_domain(host):
             continue
         if local.startswith(("noreply", "no-reply", "donotreply")):
             continue
@@ -747,15 +813,38 @@ async def enrich_prospect_website(
                 "enriched": False,
             }
 
+        # Skip parked/for-sale redirects (e.g., Sedo, Dan, Afternic, GoDaddy parking)
+        final_host = (urlparse(final_url).hostname or "").lower().removeprefix("www.")
+        low_url = final_url.lower()
+        if (
+            is_non_target_domain(final_host)
+            or "utm_medium=parking" in low_url
+            or "sales_lander" in low_url
+            or "domain for sale" in html_text[:4000].lower()
+            or "buy this domain" in html_text[:4000].lower()
+        ):
+            return {
+                "url": final_url,
+                "domain": domain,
+                "contact_email": "",
+                "phone": "",
+                "tech_stack": [],
+                "socials": {},
+                "has_https": final_url.startswith("https://"),
+                "redesign_signals": ["Parked / Non-Target Domain"],
+                "enriched": False,
+            }
+
         soup = BeautifulSoup(html_text, "html.parser")
         tech_stack, signals = _detect_tech_and_signals(html_text, final_url)
         socials = _extract_socials(soup)
 
-        # Mailto & tel links first
+        # Mailto & tel links first (URL-decode to strip leading %20 spaces)
         for a in soup.find_all("a", href=True):
             href = a["href"].strip()
             if href.lower().startswith("mailto:"):
-                emails.extend(_extract_valid_emails(href[7:].split("?")[0], domain))
+                raw_mailto = unquote(href[7:].split("?")[0]).strip()
+                emails.extend(_extract_valid_emails(raw_mailto, domain))
             elif href.lower().startswith("tel:") and not phone:
                 phone = href[4:].strip()
 

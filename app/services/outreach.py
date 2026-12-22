@@ -37,6 +37,18 @@ def infer_company_name(url: str, page_title: str = "") -> str:
     return " ".join(parts) if parts else "Your Team"
 
 
+def _clean_display_domain(domain_or_url: str) -> str:
+    """Ensure email subjects/bodies always display a clean hostname, never raw tracking URLs."""
+    raw = (domain_or_url or "").strip()
+    if not raw:
+        return ""
+    if "://" in raw or "/" in raw or "?" in raw:
+        parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+        if parsed.hostname:
+            return parsed.hostname.lower()
+    return raw.split("/")[0].split("?")[0].lower()
+
+
 def generate_outreach_pitch(
     audit_data: dict[str, Any],
     *,
@@ -51,7 +63,7 @@ def generate_outreach_pitch(
     company = company_name or infer_company_name(
         audit_data.get("url", ""), audit_data.get("page_title", "")
     )
-    domain = audit_data.get("domain", audit_data.get("url", ""))
+    domain = _clean_display_domain(audit_data.get("domain") or audit_data.get("url", ""))
     overall = audit_data.get("overall_score", 0)
     findings = audit_data.get("findings", [])
 
@@ -134,7 +146,7 @@ def generate_multichannel_outreach(
     company = company_name or infer_company_name(
         audit_data.get("url", ""), audit_data.get("page_title", "")
     )
-    domain = audit_data.get("domain", audit_data.get("url", ""))
+    domain = _clean_display_domain(audit_data.get("domain") or audit_data.get("url", ""))
     overall = int(audit_data.get("overall_score", 0))
     findings = audit_data.get("findings") or []
     top_issues = [f for f in findings if f.get("severity") in ("critical", "warning")][:2]

@@ -50,7 +50,7 @@ from app.services.outreach import (
     generate_outreach_pitch,
     infer_company_name,
 )
-from app.services.prospect_finder import NICHE_PRESETS, discover_prospects
+from app.services.prospect_finder import NICHE_PRESETS, discover_prospects, is_non_target_domain
 from app.services.reporter import generate_audit_pdf
 
 logger = logging.getLogger("auditforge.autopilot")
@@ -274,15 +274,31 @@ def parse_json_list(raw: str, fallback: list[str]) -> list[str]:
     return list(fallback)
 
 
+def _is_parked_or_non_target_site(url: str, page_title: str = "") -> bool:
+    """Detect domain-parking landers, government/edu sites, and global mega-chains."""
+    low_url = (url or "").strip().lower()
+    host = (urlparse(low_url).hostname or "").removeprefix("www.")
+    if is_non_target_domain(host):
+        return True
+    if any(k in low_url for k in ("utm_medium=parking", "sales_lander", "sedoparking", "domain-for-sale", "buydomains")):
+        return True
+    low_title = (page_title or "").strip().lower()
+    if any(k in low_title for k in ("domain is for sale", "buy this domain", "domain for sale", "parked free", "sedo domain parking")):
+        return True
+    return False
+
+
 def is_safe_outreach_email(addr: str) -> bool:
-    """Reject malformed, role-trap, or placeholder email addresses."""
+    """Reject malformed, URL-encoded, role-trap, gov/edu, mega-chain, or placeholder emails."""
     em = (addr or "").strip().lower()
-    if not is_valid_email(em):
+    if "%" in em or not is_valid_email(em):
         return False
     local, domain = em.split("@", 1)
     if any(local == p or local.startswith(p + ".") or local.startswith(p + "-") for p in _UNSAFE_EMAIL_PREFIXES):
         return False
     if domain in ("example.com", "example.org", "test.com", "yourstudio.com", "sentry.io", "wixpress.com"):
+        return False
+    if is_non_target_domain(domain):
         return False
     return True
 
@@ -1342,6 +1358,11 @@ async def run_autopilot_cycle(
             if not audit_data:
                 continue
             if not demo_mode and (audit_data.get("mode") != "live" or int(audit_data.get("http_status", 0)) != 200):
+                skipped_403 += 1
+                continue
+            if not demo_mode and _is_parked_or_non_target_site(
+                audit_data.get("url", ""), audit_data.get("page_title", "")
+            ):
                 skipped_403 += 1
                 continue
             score = int(audit_data.get("overall_score", 0))
