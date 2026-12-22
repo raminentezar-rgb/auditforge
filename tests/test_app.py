@@ -768,6 +768,24 @@ def test_autopilot_timezone_sending_followup_and_imap_replies(monkeypatch) -> No
     assert _extract_valid_mx_hosts([{"type": 15, "data": "10 mail.sedoparking.com."}]) == []
     assert _extract_valid_mx_hosts([{"type": 15, "data": "10 aspmx.l.google.com."}]) == ["aspmx.l.google.com"]
 
+    # Verify personal plain-style HTML (zero banner/logo) and natural human subject without www.
+    from app.services.mailer import render_personal_outreach_html
+    from app.services.outreach import generate_outreach_pitch
+
+    pitch = generate_outreach_pitch(
+        {"url": "https://www.theskinart.qa", "domain": "www.theskinart.qa", "overall_score": 58, "findings": []},
+        company_name="The Skin Art",
+        agency_name="AuditForge Studio",
+        sender_name="Ramin Entezar",
+    )
+    assert pitch["subject"] == "quick note on theskinart.qa"
+    assert "Ramin Entezar" in pitch["body"]
+    assert "AuditForge Studio" in pitch["body"]
+    personal_html = render_personal_outreach_html(pitch["body"])
+    assert "cid:auditforge-logo" not in personal_html
+    assert "OVERALL HEALTH" not in personal_html
+    assert "The Skin Art" in personal_html
+
     # Avoid real outbound DNS queries during unit test
     monkeypatch.setattr(ap_svc, "verify_email_domain_mx", lambda _em: (True, "mock_ok"))
 

@@ -49,6 +49,20 @@ def _clean_display_domain(domain_or_url: str) -> str:
     return raw.split("/")[0].split("?")[0].lower()
 
 
+def _format_signature(agency_name: str, sender_name: str = "", agency_website: str = "") -> str:
+    """Build a natural human + studio email signature."""
+    clean_sender = (sender_name or "").strip()
+    clean_agency = (agency_name or "AuditForge Studio").strip()
+    clean_site = (agency_website or "").strip()
+    lines: list[str] = []
+    if clean_sender and clean_sender.lower() != clean_agency.lower():
+        lines.append(clean_sender)
+    lines.append(clean_agency)
+    if clean_site:
+        lines.append(clean_site)
+    return "\n".join(lines)
+
+
 def generate_outreach_pitch(
     audit_data: dict[str, Any],
     *,
@@ -58,12 +72,14 @@ def generate_outreach_pitch(
     agency_website: str = "https://yourstudio.com",
     offer_price_usd: int = 1200,
     pdf_attached: bool = False,
+    sender_name: str = "",
 ) -> dict[str, str]:
-    """Generate a concise, high-converting cold email grounded in exact audit findings."""
+    """Generate a natural, human-sounding cold email grounded in exact audit findings."""
     company = company_name or infer_company_name(
         audit_data.get("url", ""), audit_data.get("page_title", "")
     )
     domain = _clean_display_domain(audit_data.get("domain") or audit_data.get("url", ""))
+    bare_domain = domain.removeprefix("www.") or domain
     overall = audit_data.get("overall_score", 0)
     findings = audit_data.get("findings", [])
 
@@ -83,38 +99,34 @@ def generate_outreach_pitch(
         bullet_lines.append(f"- {item['title']}{metric_suffix}: {item['business_impact']}")
     bullets_text = "\n".join(bullet_lines)
 
-    clean_niche = (niche or "local business").replace("_", " ").strip().lower()
-
     if overall < 60:
-        angle = f"Quick fix list for {domain} (scored {overall}/100)"
+        angle = f"quick note on {bare_domain}"
     elif overall < 82:
-        angle = f"3 quick wins spotted on {domain}"
+        angle = f"spotted a couple issues on {bare_domain}"
     else:
-        angle = f"Small speed & conversion note for {domain}"
+        angle = f"quick speed note on {bare_domain}"
 
     if pdf_attached:
         pdf_line = (
-            "I've attached a short, step-by-step PDF fix checklist your team can use right away — zero strings attached."
+            "I attached a short, step-by-step PDF checklist your developer or team can use right away — zero strings attached."
         )
-        closing_q = 'Just reply "Yes" if you would like a quick 2-minute breakdown on how to fix these with zero downtime.'
+        closing_q = 'Happy to share a quick 2-minute walkthrough on fixing these without downtime if helpful — just reply "Yes".'
     else:
         pdf_line = (
-            "I put together a short, step-by-step PDF fix checklist your team or developer can follow — completely free, zero strings attached."
+            "I put together a short, step-by-step PDF checklist showing how your developer or team can fix these quickly — happy to send it over for free, no strings attached."
         )
-        closing_q = 'Just reply "Yes" and I will send the full PDF report right over.'
+        closing_q = 'Would you like me to email it over? Just reply "Yes".'
 
-    sig_site = f"\n{agency_website.strip()}" if (agency_website or "").strip() else ""
+    signature = _format_signature(agency_name, sender_name=sender_name, agency_website=agency_website)
     body = (
         f"Hi {company} team,\n\n"
-        f"I was reviewing {clean_niche} websites today and ran a quick technical & speed check on {domain} "
-        f"(overall health score: {overall}/100).\n\n"
-        f"Here are the top {len(actionable)} issues currently holding back your Google visibility or inquiries:\n"
+        f"I was just looking at {bare_domain} and noticed {len(actionable)} technical issues that are likely "
+        f"holding back your Google visibility and inquiries:\n\n"
         f"{bullets_text}\n\n"
         f"{pdf_line}\n\n"
         f"{closing_q}\n\n"
         f"Best,\n"
-        f"{agency_name}"
-        f"{sig_site}"
+        f"{signature}"
     )
 
     return {
@@ -133,6 +145,8 @@ def generate_multichannel_outreach(
     offer_price_usd: int = 1200,
     report_url: str = "",
     proposal_url: str = "",
+    sender_name: str = "",
+    original_subject: str = "",
 ) -> dict[str, Any]:
     """Generate Cold Email, Day-3 Follow-Up, and punchy WhatsApp/LinkedIn DM from real audit findings."""
     cold = generate_outreach_pitch(
@@ -142,32 +156,35 @@ def generate_multichannel_outreach(
         agency_name=agency_name,
         agency_website=agency_website,
         offer_price_usd=offer_price_usd,
+        sender_name=sender_name,
     )
     company = company_name or infer_company_name(
         audit_data.get("url", ""), audit_data.get("page_title", "")
     )
     domain = _clean_display_domain(audit_data.get("domain") or audit_data.get("url", ""))
+    bare_domain = domain.removeprefix("www.") or domain
     overall = int(audit_data.get("overall_score", 0))
     findings = audit_data.get("findings") or []
     top_issues = [f for f in findings if f.get("severity") in ("critical", "warning")][:2]
     issue_names = " and ".join(str(i.get("title", "")).strip() for i in top_issues) or "a few technical SEO & speed gaps"
 
-    report_line = f"\nHere is the live interactive report: {report_url}" if report_url else ""
-    proposal_line = f"\nI also drafted a 3-option fixed-price fix roadmap here: {proposal_url}" if proposal_url else ""
+    report_line = f"\nLive report link: {report_url}" if report_url else ""
+    proposal_line = f"\nOptional fix roadmap: {proposal_url}" if proposal_url else ""
 
-    sig_site = f"\n{agency_website.strip()}" if (agency_website or "").strip() else ""
-    followup_subject = f"Re: {cold['subject']}"
+    signature = _format_signature(agency_name, sender_name=sender_name, agency_website=agency_website)
+    base_subj = (original_subject or cold["subject"]).strip()
+    followup_subject = base_subj if base_subj.lower().startswith("re:") else f"Re: {base_subj}"
     followup_body = (
         f"Hi {company} team,\n\n"
-        f"Just bumping this up in case my earlier note got buried — I still have the free step-by-step PDF fix checklist "
-        f"ready for {domain} (currently scoring {overall}/100, mainly due to {issue_names}).{report_line}{proposal_line}\n\n"
-        f'Happy to drop it straight into your inbox with zero strings attached — just reply "Yes" if you would like a copy.\n\n'
-        f"Best,\n{agency_name}{sig_site}"
+        f"Just floating this back to the top of your inbox in case it got buried — I still have the free PDF fix checklist "
+        f"ready for {bare_domain} (covering {issue_names}).{report_line}{proposal_line}\n\n"
+        f'Want me to send it over? A quick "Yes" is all I need.\n\n'
+        f"Best,\n{signature}"
     )
 
     dm_link = f" Full visual breakdown: {report_url}" if report_url else ""
     social_dm = (
-        f"Hi {company} team! Quick heads-up — I ran a technical check on {domain} and noticed it's scoring "
+        f"Hi {company} team! Quick heads-up — I ran a technical check on {bare_domain} and noticed it's scoring "
         f"{overall}/100 due to {issue_names}.{dm_link} "
         f"We fix these exact gaps in 3–5 days (starts at ${max(350, int(round((offer_price_usd * 0.5) / 50) * 50)):,}). "
         f"Want me to send over the free PDF fix checklist?"

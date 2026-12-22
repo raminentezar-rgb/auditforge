@@ -39,6 +39,7 @@ from app.services.mailer import (
     lookup_lead_original_sender_id,
     record_sender_dispatch,
     render_outreach_email_html,
+    render_personal_outreach_html,
     resolve_email_config,
     safe_domain_slug,
     select_next_sender,
@@ -712,12 +713,14 @@ def _dispatch_lead_email_sync(
             offer_price_usd=lead.estimated_value_usd or ws.default_offer_price_usd,
             report_url=report_url if not report_url.startswith("http://localhost") else "",
             proposal_url=proposal_url if not proposal_url.startswith("http://localhost") else "",
+            sender_name=email_cfg.from_name or "",
+            original_subject=(lead.outreach_subject or "").strip(),
         )
         subject = mc["followup_email"]["subject"]
         plain_text = mc["followup_email"]["body"]
         will_attach_pdf = False
     else:
-        subject = (lead.outreach_subject or f"Quick fix list for {domain}").strip()
+        subject = (lead.outreach_subject or f"quick note on {domain.removeprefix('www.')}").strip()
         plain_text = (lead.outreach_body or "").strip()
         if not plain_text and audit_data:
             pitch = generate_outreach_pitch(
@@ -727,38 +730,45 @@ def _dispatch_lead_email_sync(
                 agency_name=ws.agency_name,
                 agency_website=ws.agency_website,
                 offer_price_usd=lead.estimated_value_usd or ws.default_offer_price_usd,
+                sender_name=email_cfg.from_name or "",
             )
             subject = pitch["subject"]
             plain_text = pitch["body"]
         will_attach_pdf = bool(attach_pdf and audit is not None and audit_data is not None)
 
     pdf_filename = f"audit-{safe_domain_slug(domain)}.pdf" if will_attach_pdf else ""
-    logo_src = (
-        f"cid:{EMAIL_LOGO_CID}"
-        if (email_cfg.provider in ("smtp", "resend") and get_email_logo_bytes())
-        else ""
-    )
 
-    html_body = render_outreach_email_html(
-        subject=subject,
-        body=plain_text,
-        company_name=lead.company_name,
-        domain=domain,
-        niche=lead.niche,
-        audit_data=audit_data,
-        agency_name=brand_name,
-        agency_tagline=brand_tagline,
-        agency_email=brand_email,
-        agency_website=brand_website,
-        accent_color=brand_accent,
-        attach_pdf=will_attach_pdf,
-        pdf_filename=pdf_filename,
-        report_url=report_url,
-        proposal_url=proposal_url,
-        reply_to_email=email_cfg.reply_to_email or brand_email,
-        channel=channel,
-        logo_src=logo_src,
-    )
+    # Use personal 1-on-1 Gmail-style HTML for cold first-touch & Day-3 follow-ups (no banner/image
+    # footprint -> maximum Primary Inbox delivery & open rate). Reserve the Executive Scorecard HTML
+    # for when the PDF report is attached or sent manually from Lead CRM.
+    if not will_attach_pdf:
+        html_body = render_personal_outreach_html(plain_text)
+    else:
+        logo_src = (
+            f"cid:{EMAIL_LOGO_CID}"
+            if (email_cfg.provider in ("smtp", "resend") and get_email_logo_bytes())
+            else ""
+        )
+        html_body = render_outreach_email_html(
+            subject=subject,
+            body=plain_text,
+            company_name=lead.company_name,
+            domain=domain,
+            niche=lead.niche,
+            audit_data=audit_data,
+            agency_name=brand_name,
+            agency_tagline=brand_tagline,
+            agency_email=brand_email,
+            agency_website=brand_website,
+            accent_color=brand_accent,
+            attach_pdf=will_attach_pdf,
+            pdf_filename=pdf_filename,
+            report_url=report_url,
+            proposal_url=proposal_url,
+            reply_to_email=email_cfg.reply_to_email or brand_email,
+            channel=channel,
+            logo_src=logo_src,
+        )
 
     pdf_bytes: bytes | None = None
     if will_attach_pdf and audit_data is not None:
@@ -1405,6 +1415,7 @@ async def run_autopilot_cycle(
                 agency_website=ws.agency_website,
                 offer_price_usd=deal_value,
                 pdf_attached=bool(cfg.attach_pdf),
+                sender_name=email_cfg.from_name or "",
             )
             notes_parts = [f"Location: {city}", "Source: Autopilot"]
             if cand.get("phone"):

@@ -837,6 +837,88 @@ def render_outreach_email_html(
 </html>"""
 
 
+def render_personal_outreach_html(body: str) -> str:
+    """Render ultra-lightweight, 1-on-1 human-style HTML for cold first-touch & follow-up emails.
+
+    Avoids heavy dark banners, tables, and inline images so emails land in Primary Inbox and
+    read like a genuine personal note typed directly in Gmail rather than an automated blast.
+    """
+    text = (body or "").replace("\r\n", "\n").strip()
+    if not text:
+        return "<!DOCTYPE html><html><body></body></html>"
+
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
+    parts: list[str] = []
+    for block in blocks:
+        lines = [ln.strip() for ln in block.split("\n") if ln.strip()]
+        if not lines:
+            continue
+        if all(re.match(r"^[\-\*\u2022]\s+", ln) for ln in lines):
+            items_html: list[str] = []
+            for ln in lines:
+                clean = re.sub(r"^[\-\*\u2022]\s+", "", ln).strip()
+                if ":" in clean:
+                    left, right = clean.split(":", 1)
+                    if len(left.strip()) <= 95:
+                        items_html.append(
+                            f'<li style="margin:0 0 6px 0;"><strong>{html.escape(left.strip())}:</strong> '
+                            f"{html.escape(right.strip())}</li>"
+                        )
+                        continue
+                items_html.append(f'<li style="margin:0 0 6px 0;">{html.escape(clean)}</li>')
+            parts.append(
+                '<ul style="margin:0 0 14px 0;padding-left:20px;">' + "".join(items_html) + "</ul>"
+            )
+            continue
+
+        # Mixed paragraph + bullet lines inside a single block
+        para_buf: list[str] = []
+        list_buf: list[str] = []
+
+        def _flush_para() -> None:
+            if para_buf:
+                joined = "<br>".join(html.escape(x) for x in para_buf)
+                parts.append(f'<p style="margin:0 0 13px 0;">{joined}</p>')
+                para_buf.clear()
+
+        def _flush_list() -> None:
+            if list_buf:
+                parts.append(
+                    '<ul style="margin:0 0 14px 0;padding-left:20px;">' + "".join(list_buf) + "</ul>"
+                )
+                list_buf.clear()
+
+        for ln in lines:
+            if re.match(r"^[\-\*\u2022]\s+", ln):
+                _flush_para()
+                clean = re.sub(r"^[\-\*\u2022]\s+", "", ln).strip()
+                if ":" in clean:
+                    left, right = clean.split(":", 1)
+                    if len(left.strip()) <= 95:
+                        list_buf.append(
+                            f'<li style="margin:0 0 6px 0;"><strong>{html.escape(left.strip())}:</strong> '
+                            f"{html.escape(right.strip())}</li>"
+                        )
+                        continue
+                list_buf.append(f'<li style="margin:0 0 6px 0;">{html.escape(clean)}</li>')
+            else:
+                _flush_list()
+                para_buf.append(ln)
+        _flush_para()
+        _flush_list()
+
+    inner = "\n".join(parts)
+    return (
+        '<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0"></head>'
+        '<body dir="ltr" style="margin:0;padding:0;background:#FFFFFF;color:#1F2937;'
+        "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"
+        'font-size:14.5px;line-height:1.6;">'
+        f'<div dir="ltr" style="max-width:600px;color:#1F2937;">{inner}</div>'
+        "</body></html>"
+    )
+
+
 def render_test_email_html(
     *,
     cfg: EffectiveEmailConfig,
